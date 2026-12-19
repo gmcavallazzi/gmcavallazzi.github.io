@@ -77,11 +77,8 @@ body:not(.home) main { padding-top: 60px; }
 .hero-side { margin-top: 28px; }
 /* Career path: a rail with one dot per step, the current one lit */
 .path { list-style: none; margin: 0 0 26px; padding: 0; position: relative; }
-.path::before { content: ""; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 1px; background: linear-gradient(rgba(240,138,114,.8), rgba(255,255,255,.12)); }
-.path li { position: relative; display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; padding: 7px 0 7px 26px; }
-.path li::before { content: ""; position: absolute; left: 0; top: 14px; width: 9px; height: 9px; border-radius: 50%; background: #07090d; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
-.path li.now::before { background: #f08a72; box-shadow: 0 0 0 4px rgba(240,138,114,.18), 0 0 14px rgba(240,138,114,.7); }
-.path .yr { font: 500 13px var(--sans); font-variant-numeric: tabular-nums; color: rgba(255,255,255,.5); }
+.path::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: linear-gradient(rgba(240,138,114,.8), rgba(255,255,255,.12)); }
+.path li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; padding: 7px 0 7px 20px; }
 .path .what { font-size: 16px; line-height: 1.4; color: rgba(255,255,255,.72); }
 .path .what b { color: #fff; font-weight: 600; margin-right: .35em; }
 .path li.now .what b { color: #f08a72; }
