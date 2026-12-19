@@ -5,6 +5,7 @@
     <h3><a href="{{ r.url }}">{{ r.name }}</a></h3>
     <p class="hook">{{ r.hook }}</p>
     <ul class="tags">{% for t in r.tags %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% if r.page %}<p class="more"><a href="{{ r.page | relative_url }}">Equations, numerics and pictures</a></p>{% endif %}
   </div>
   {% if r.chart %}<figure class="cspot-chart"><figcaption>{{ r.chart_title }}</figcaption>{% capture ch %}chart/{{ r.chart }}.svg{% endcapture %}{% include {{ ch }} %}</figure>{% endif %}
 </article>

@@ -1,0 +1,123 @@
+---
+layout: default
+title: torChannel
+permalink: /torchannel/
+body_class: night
+math: true
+description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one GPU. Equations, numerics and pictures of the flows it computes.
+---
+{% assign tc = site.data.code[0].repos | where: "name", "torChannel" | first %}
+{% assign g = site.data.torchannel_gallery %}
+{% assign base = '/assets/torchannel/' | relative_url %}
+<section class="wrap page flow-head tc-head">
+  <h1 class="mono">torChannel</h1>
+  <p class="lead">DNS and LES of turbulent channel flow on one GPU, written entirely in PyTorch. Every field is a tensor and every operator a tensor operation, so the solver can be read, changed and stepped from a Python loop.</p>
+  <ul class="tags">{% for t in tc.tags %}<li>{{ t }}</li>{% endfor %}</ul>
+  <p class="refs"><a href="{{ tc.url }}">Source on GitHub</a><span>MIT licence</span></p>
+  <nav class="scroll toc"><a href="#equations">Equations</a><a href="#grid">Grid</a><a href="#time">Time step</a><a href="#pressure">Pressure</a><a href="#les">LES</a><a href="#canopy-ibm">Canopies</a><a href="#speed">Precision and speed</a><a href="#canopy">Canopy pictures</a><a href="#channel">Channel pictures</a></nav>
+</section>
+
+<section class="wrap fsec tc-sec" id="equations">
+  <div class="fsec-head"><h2>Equations</h2><p>Incompressible Navier–Stokes in a box periodic in $x$ and $y$, with a no-slip wall at $z = 0$. The top is a second wall (closed channel) or free-slip (open channel).</p></div>
+  <div class="eq">
+    $$\frac{\partial \mathbf u}{\partial t} + \nabla\cdot(\mathbf u\,\mathbf u) = -\nabla p + \nabla\cdot\big[\,2(\nu + \nu_t)\,\mathsf S\,\big] + f_x\,\mathbf e_x + \mathbf f_{\mathrm{IB}}, \qquad \nabla\cdot\mathbf u = 0$$
+  </div>
+  <p class="eq-note">$\mathsf S = \tfrac12(\nabla\mathbf u + \nabla\mathbf u^{\mathsf T})$. With $\nu_t = 0$ it is a DNS. $\mathbf f_{\mathrm{IB}}$ is the force of the immersed filaments. $f_x$ holds the flow rate fixed, exactly, at every step; a constant pressure gradient can be set instead.</p>
+  <div class="eq">$$f_x = \frac{U_b - \langle u\rangle_V}{\Delta t}$$</div>
+</section>
+
+<section class="wrap fsec tc-sec" id="grid">
+  <div class="fsec-head"><h2>Grid</h2><p>Second-order finite volumes on a staggered grid: $u$, $v$, $w$ on the cell faces, $p$ at the centres. Uniform in $x$ and $y$. In $z$ the faces cluster at the walls.</p></div>
+  <div class="eq">$$z_k = \frac{L_z}{2}\left[\,1 + \frac{\tanh(\gamma\,\xi_k)}{\tanh\gamma}\,\right], \qquad \xi_k = \frac{2k}{n_z} - 1$$</div>
+  <p class="eq-note">That is the grid of a closed channel. An open channel clusters at the bottom wall only. A canopy clusters at the bed and again at the filament tips, with the outer stretching chosen for $C^1$ continuity there.</p>
+</section>
+
+<section class="wrap fsec tc-sec" id="time">
+  <div class="fsec-head"><h2>Time step</h2><p>IMEX: Adams–Bashforth 2 for advection, horizontal diffusion and the subgrid stress, Crank–Nicolson for diffusion in $z$. The fine wall cells then set no viscous limit on $\Delta t$, which follows a target CFL.</p></div>
+  <div class="eq">$$\mathbf u^{*} = \mathbf u^{n} + \Delta t\left(\tfrac32\,\mathbf N^{n} - \tfrac12\,\mathbf N^{n-1}\right)$$</div>
+  <div class="eq">$$\left(1 - \tfrac{\nu\Delta t}{2}\,\partial_{zz}\right)\mathbf u^{**} = \mathbf u^{*} + \tfrac{\nu\Delta t}{2}\,\partial_{zz}\mathbf u^{n}$$</div>
+  <p class="eq-note">Every line in $z$ is a tridiagonal system. All of them are solved at once on the GPU, with a Triton kernel on CUDA.</p>
+</section>
+
+<section class="wrap fsec tc-sec" id="pressure">
+  <div class="fsec-head"><h2>Pressure</h2><p>A projection makes the velocity divergence-free.</p></div>
+  <div class="eq">$$\nabla^2\varphi = \frac{\nabla\cdot\mathbf u^{**}}{\Delta t}, \qquad \mathbf u^{n+1} = \mathbf u^{**} - \Delta t\,\nabla\varphi, \qquad \partial_z\varphi = 0 \ \text{at the walls}$$</div>
+  <p class="eq-note">FFTs in $x$ and $y$ turn this into one tridiagonal system in $z$ per wavenumber pair, with the modified wavenumbers of the second-order stencil. The pressure is accumulated from $\varphi$ step by step (incremental projection), and the whole solve can be captured as a CUDA graph.</p>
+  <div class="eq">$$\left(\delta_{zz} - \tilde k_x^2 - \tilde k_y^2\right)\hat\varphi = \widehat{\mathrm{rhs}}, \qquad \tilde k_x = \frac{2}{\Delta x}\,\sin\frac{k_x\Delta x}{2}$$</div>
+</section>
+
+<section class="wrap fsec tc-sec" id="les">
+  <div class="fsec-head"><h2>LES</h2><p>Wall-resolved LES with an eddy viscosity. WALE and Vreman vanish in laminar shear and need no wall damping, and $\nu_t$ is exactly zero on the walls. There is no wall model.</p></div>
+  <div class="eq-grid">
+    <div><h3>WALE</h3>
+      <div class="eq">$$\nu_t = (C_w\Delta)^2\,\frac{(\mathsf S^d_{ij}\mathsf S^d_{ij})^{3/2}}{(\mathsf S_{ij}\mathsf S_{ij})^{5/2} + (\mathsf S^d_{ij}\mathsf S^d_{ij})^{5/4}}$$</div>
+      <p class="eq-note">$\mathsf S^d_{ij} = \tfrac12\left(g_{ik}g_{kj} + g_{jk}g_{ki}\right) - \tfrac13\,\delta_{ij}\,g_{km}g_{mk}$, with $g_{ij} = \partial u_i/\partial x_j$. Default $C_w = 0.325$.</p>
+    </div>
+    <div><h3>Vreman</h3>
+      <div class="eq">$$\nu_t = C_v\sqrt{\frac{B_\beta}{\alpha_{ij}\alpha_{ij}}}, \qquad \beta_{ij} = \Delta_m^2\,\alpha_{mi}\,\alpha_{mj}$$</div>
+      <p class="eq-note">$\alpha_{ij} = \partial u_j/\partial x_i$ and $B_\beta = \beta_{11}\beta_{22} - \beta_{12}^2 + \beta_{11}\beta_{33} - \beta_{13}^2 + \beta_{22}\beta_{33} - \beta_{23}^2$. Default $C_v = 0.07$.</p>
+    </div>
+    <div><h3>Your own</h3>
+      <div class="eq">$$\nu_t = \mathcal F\big(\nabla\mathbf u;\ \Delta_x, \Delta_y, \Delta_z\big)$$</div>
+      <p class="eq-note">Any Python function of the nine velocity gradients and the three filter widths that returns $\nu_t$, set at run time. A neural network works.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap fsec tc-sec" id="canopy-ibm">
+  <div class="fsec-head"><h2>Canopies</h2><p>Rigid filaments by direct forcing with RKPM kernels (Pinelli et al. 2010), as in Monti et al. (2022). Each filament is a stack of rings of four markers $\mathbf X_l$.</p></div>
+  <div class="eq">$$\mathbf U_l = \sum_{\mathbf x}\mathbf u(\mathbf x)\,\phi_l(\mathbf x)\,\Delta V, \qquad \mathbf F_l = -\alpha\,\frac{\mathbf U_l}{\Delta t}, \qquad \mathbf f_{\mathrm{IB}}(\mathbf x) = \sum_l \varepsilon_l\,\mathbf F_l\,\phi_l(\mathbf x)$$</div>
+  <div class="eq">$$\sum_{\mathbf x}\phi_l\,\Delta V = 1, \qquad \sum_{\mathbf x}(\mathbf x - \mathbf X_l)\,\phi_l\,\Delta V = \mathbf 0$$</div>
+  <p class="eq-note">The kernels $\phi_l$ are Roma windows corrected to reproduce linear fields exactly on the stretched staggered grid, one-sided at the wall. Spreading uses the same kernels, scaled by the self-response normalisation $\varepsilon_l$. The gain $\alpha$ stays 10% below the stability limit, found from the largest eigenvalue of the marker coupling. The force acts after the implicit step and before the projection. Filaments sit at random inside their lattice tiles, because a regular array locks the exchange between the canopy and the flow above.</p>
+</section>
+
+<section class="wrap fsec tc-sec" id="speed">
+  <div class="fsec-head"><h2>Precision and speed</h2><p>Three working precisions. <code>float64</code> is the reference. <code>mixed</code> keeps the pressure solve in float64, because its $z$ operator is ill-conditioned at the largest scales, and runs the rest in float32. Statistics stay in float64 in every mode.</p></div>
+  <div class="tc-speed">
+    <figure class="cspot-chart"><figcaption>{{ tc.chart_title }}</figcaption>{% include chart/torchannel_bench.svg %}</figure>
+    <ul class="tc-facts">
+      <li><b>≈ 2×</b> for DNS in reduced precision: the kernels are limited by memory bandwidth</li>
+      <li><b>3–5×</b> for LES, which does more arithmetic per point</li>
+      <li><b>1.26×</b> the linear resolution fits on the same card</li>
+      <li><b>1.2 s</b> per step for the canopy, 576 × 432 × 300 points and 829 440 markers, in float64</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap fsec tc-sec" id="python">
+  <div class="fsec-head"><h2>From Python</h2><p>The solver is a Python object. It can be stepped from a loop, with wall blowing and suction as the action and the wall shear stress as the observation, and wrapped as a <code>gymnasium</code> environment. Gradients do not flow through the solver: the environment is meant for gradient-free methods and RL.</p></div>
+</section>
+
+<section class="wrap fsec gal-sec" id="canopy">
+  <div class="fsec-head"><h2>Canopy</h2><p>Computed with torChannel. Flow through and above 1728 rigid filaments, placed at random inside a regular lattice, $0.25H$ tall and $0.024H$ thick, where $H$ is the depth of the flow above the tips. $Re_b = 6000$, about 920 on the friction velocity at the tips. Box $6.28H \times 4.71H \times 1.25H$. One instant.</p></div>
+  <div class="gallery">{% for s in g %}{% if s.code == 'torChannel' %}{% include gal_item.html s=s base=base %}{% endif %}{% endfor %}</div>
+</section>
+
+<section class="wrap fsec gal-sec" id="channel">
+  <div class="fsec-head"><h2>Channel at $Re_\tau \approx 900$</h2><p>Computed with <a href="https://github.com/gmcavallazzi/SLchannel">SLchannel</a>, the semi-Lagrangian code that began as a fork of torChannel, not with torChannel itself. DNS between two walls with 157 million points, in a box $6.28H \times 3.14H$, or 5670 × 2835 wall units. The pictures show the lower half at one instant.</p></div>
+  <div class="gallery">{% for s in g %}{% if s.code != 'torChannel' %}{% include gal_item.html s=s base=base %}{% endif %}{% endfor %}</div>
+</section>
+
+<section class="wrap fsec fnote">
+  <p>Statistics are checked against Moser, Kim &amp; Mansour (1999), Lee &amp; Moser (2015) and Vreman &amp; Kuerten (2014). The comparison of the canopy with Monti et al. (2022) is still running. One GPU only, with no MPI; no scalar transport. Shaded 3D surfaces can look lighter or darker than their colour bar; the bars are exact for the two slices. Click a picture to see it at full size.</p>
+</section>
+
+<dialog class="lb" aria-label="Picture at full size">
+  <button class="lb-x" type="button" aria-label="Close">×</button>
+  <div class="lb-in"></div>
+</dialog>
+
+<script>
+{
+  const dlg = document.querySelector('.lb'), box = dlg.querySelector('.lb-in');
+  document.querySelectorAll('.gal').forEach(f => f.querySelector('.shot').addEventListener('click', () => {
+    box.replaceChildren(f.querySelector('.shot-frame').cloneNode(true), f.querySelector('.gal-more').cloneNode(true));
+    const img = box.querySelector('.still');
+    img.loading = 'eager'; img.src = img.dataset.full;
+    box.querySelector('.gal-more').hidden = false;
+    dlg.showModal();
+  }));
+  dlg.querySelector('.lb-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+}
+</script>
