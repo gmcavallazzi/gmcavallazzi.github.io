@@ -166,8 +166,10 @@
   group: coauthor
 
 - id: wall-rom
-  title: A wall-based, interpretable reduced-order model for real-time estimation of near-wall turbulence
+  title: A wall-based, interpretable reduced-order model for real-time estimation of the wall shear stress
   authors: M. Pérez Cuadrado, G. M. Cavallazzi, A. Nóvoa, A. Pinelli
   venue: Flow, Turbulence and Combustion
+  ref: vol. 118
   year: 2026
+  doi: https://doi.org/10.1007/s10494-026-00821-4
   group: coauthor
