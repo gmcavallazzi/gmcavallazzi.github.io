@@ -66,37 +66,44 @@ body:not(.home) main { padding-top: 60px; }
   .top nav { order: 2; flex-basis: 100%; margin-inline-start: -7px; }
   .top nav a { white-space: nowrap; padding: 8px 7px; font-size: 14px; }
   body:not(.home) main { padding-top: 120px; }
-  .hero .hero-text { padding-top: 132px; }
 }
 
 /* Hero: the fly-over video is the one loud thing on the site.
    Its background is #07090d, so the band uses the same colour and the video melts into it. */
 .hero { --night: #07090d; background: var(--night); color: #fff; overflow: hidden; }
-.hero-text { position: relative; z-index: 1; padding-top: clamp(96px, 12vw, 150px); }
-.hero h1 { font-size: clamp(46px, 7vw, 104px); line-height: .95; letter-spacing: -0.02em; }
-.hero-side { margin-top: 28px; }
-/* Career path: a rail with one dot per step, the current one lit */
-.path { list-style: none; margin: 0 0 26px; padding: 0; position: relative; }
-.path::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: linear-gradient(rgba(240,138,114,.8), rgba(255,255,255,.12)); }
-.path li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; padding: 7px 0 7px 20px; }
-.path .what { font-size: 16px; line-height: 1.4; color: rgba(255,255,255,.72); }
+.hero-text { position: relative; z-index: 1; padding-top: 100px; }
+.hero h1 { font-size: clamp(44px, 11vw, 60px); line-height: .95; letter-spacing: -0.02em; }
+.hero-side { margin-top: 22px; }
+/* Career: one line per step, current role in red */
+.path { list-style: none; margin: 0 0 18px; padding: 0 0 0 16px; border-left: 1px solid rgba(240,138,114,.55); }
+.path li { display: flex; align-items: baseline; gap: 12px; padding: 3px 0; }
+.path .what { flex: 1; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,.72); }
 .path .what b { color: #fff; font-weight: 600; margin-right: .35em; }
 .path li.now .what b { color: #f08a72; }
-.path small { display: block; margin-top: 2px; font-size: 13px; color: rgba(255,255,255,.5); }
+.path small { display: block; font-size: 12.5px; white-space: nowrap; color: rgba(255,255,255,.5); }
 .path .cc { font: 600 10.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; padding: 2px 6px; border-radius: 5px; color: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.path abbr { text-decoration: none; }
 .path small .cc { margin-left: 4px; padding: 1px 5px; }
-.interests { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.interests li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 10px; border-radius: 999px; font-size: 14px; color: rgba(255,255,255,.88); background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.interests svg { width: 17px; height: 17px; flex: none; fill: none; stroke: #7fb8e0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.interests { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.interests li { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; color: rgba(255,255,255,.88); background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.interests svg { width: 15px; height: 15px; flex: none; fill: none; stroke: #7fb8e0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .interests li:nth-child(even) svg { stroke: #f08a72; }
+/* Desktop: name left, fixed-width column right, interests in one row under both */
 @media (min-width: 900px) {
-  .hero-text { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: end; }
-  .hero h1 { font-size: clamp(56px, 6.4vw, 96px); }
-  .hero-side { margin-top: 0; padding-bottom: 6px; }
+  .hero-text { display: grid; grid-template-columns: minmax(0, 1fr) 410px; column-gap: 40px; align-items: end; padding-top: 92px; }
+  .hero h1 { font-size: clamp(56px, 5vw, 72px); white-space: nowrap; }
+  .hero-side { display: contents; }
+  .path { margin: 0; }
+  .interests { grid-column: 1 / -1; margin-top: 18px; }
 }
-.fly { margin: clamp(-170px, -11vw, -40px) 0 0; position: relative; }
-@media (min-width: 900px) { .fly { margin-top: clamp(-60px, -4vw, -30px); } }
-.fly video { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; max-height: 86vh; background: var(--night); }
+/* The flyover is never cropped: it shrinks to fit under the text on the first screen
+   and fades at the sides when it does. */
+.fly { --hh: 330px; --vw: min(100vw, calc((100svh - var(--hh)) * 2.17)); margin: calc(var(--vw) * -0.04) 0 0; position: relative; }
+@media (min-width: 1200px) { .fly { --hh: 290px; } }
+.fly video { display: block; width: var(--vw); margin-inline: auto; aspect-ratio: 2 / 1; height: auto; background: var(--night);
+  --side: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); --tip: linear-gradient(transparent, #000 16%);
+  -webkit-mask-image: var(--tip), var(--side); -webkit-mask-composite: source-in; mask-image: var(--tip), var(--side); mask-composite: intersect; }
+@media (max-width: 899px) { .fly { margin-top: -3vw; } .fly video { width: 100%; --side: linear-gradient(#000, #000); } }
 .fly figcaption { padding-block: 14px 22px; font-size: 13px; color: rgba(255,255,255,.55); }
 .fly figcaption a { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .fly video { animation: none; } }
@@ -250,8 +257,6 @@ body:not(.home) main { padding-top: 60px; }
 .foot .links .ico { width: 18px; height: 18px; }
 
 @media (max-width: 600px) {
-  .fly { margin-top: 8px; }
-  .fly video { aspect-ratio: 4 / 3; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tile { padding: 14px; }
   .tile h3 { font-size: 18px; }

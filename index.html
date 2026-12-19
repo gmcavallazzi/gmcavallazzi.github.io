@@ -9,7 +9,7 @@ body_class: home
       <ol class="path">
         <li class="now"><span class="what"><b>Scientist</b> A*STAR IAIC</span><span class="cc" title="Singapore">SG</span></li>
         <li><span class="what"><b>PhD</b> City St George's, University of London</span><span class="cc" title="United Kingdom">UK</span></li>
-        <li><span class="what"><b>MSc</b> Politecnico di Milano<small>Erasmus and thesis at Karlsruhe Institute of Technology <span class="cc" title="Germany">DE</span></small></span><span class="cc" title="Italy">IT</span></li>
+        <li><span class="what"><b>MSc</b> Politecnico di Milano<small>Erasmus and thesis at <abbr title="Karlsruhe Institute of Technology">KIT</abbr>, Karlsruhe <span class="cc" title="Germany">DE</span></small></span><span class="cc" title="Italy">IT</span></li>
         <li><span class="what"><b>BSc</b> Politecnico di Milano</span><span class="cc" title="Italy">IT</span></li>
       </ol>
       <ul class="interests" aria-label="Interests">
@@ -26,7 +26,7 @@ body_class: home
     <video src="{{ '/assets/flow/video/flyover_es.mp4' | relative_url }}" poster="{{ '/assets/flow/poster/flyover_es.webp' | relative_url }}" autoplay muted loop playsinline aria-label="Camera flying low over a turbulent wall flow under learned control: vortices rise from a wall coloured red where it blows and blue where it sucks."></video>
     <figcaption class="wrap">Vortices over the wall under the ES controller, which blows (red) and sucks (blue) through 64 × 64 patches. One instant at Re<sub>τ</sub> = 180; vortices coloured by height.</figcaption>
   </figure>
-  <nav class="wrap gates" aria-label="Highlights">
+  <nav class="wrap gates" id="research" aria-label="Research highlights">
     <a href="{{ '/flow/' | relative_url }}">
       <span class="gate-art"><img src="{{ '/assets/flow/stills/still_es.webp' | relative_url }}" alt="" loading="lazy"></span>
       <span class="gate-label">DRL and flow control<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -42,7 +42,7 @@ body_class: home
   </nav>
 </section>
 
-<section class="wrap sec" id="research">
+<section class="wrap sec" id="papers">
   <div class="sec-head"><h2>Research</h2></div>
   {% include papers.html %}
 </section>
