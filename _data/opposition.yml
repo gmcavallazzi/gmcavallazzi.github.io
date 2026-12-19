@@ -1,0 +1,115 @@
+# The /opposition/ page. Files live in assets/opposition/. Same fields as _data/flow.yml.
+# Captions follow website_assets_opposition/CAPTIONS.txt.
+
+note: >-
+  Turbulent open channel at $Re_\tau = 180$, the same box as the channel page: $1922 \times 576$ wall units,
+  $256 \times 256 \times 100$ points. Wall units use the friction velocity of the uncontrolled flow,
+  $u_\tau = 0.064\,U_b$, and one action of the controller is one $t^+$. In all but the last figure one second of
+  video is $4.8\,t^+$ from the start of the run, so the clips fade in and out instead of looping smoothly.
+  Videos in one figure start together and stay in step. Shaded 3D surfaces can look lighter or darker than
+  their colour bar; the bars are exact for the flat views.
+
+sections:
+  - id: offline
+    title: Right on recorded data
+    text: >-
+      The network reads $\tau_x$ and $\tau_y$ at the wall and returns $\hat w$ on the detection plane at
+      $z^+ = 14$. On opposition-control data it has never seen, $\hat w$ and $w$ correlate at 0.99. Here the
+      estimate is only compared with the truth. Nothing is fed back to the wall.
+    figures:
+      - videos: [w_true_offline, w_estimated_offline]
+        labels: ["$w$", "$\\hat w$"]
+        axes: estimate_flat
+        kind: frame
+        frame: [6.043, 2.212, 92.086]
+        ratio: 3.07522
+        stack: true
+        caption: Seen from above, flow from left to right. Red is away from the wall.
+        bars: [w, w_estimated]
+
+  - id: loop
+    title: Wrong in the loop
+    text: >-
+      Now $\hat w$ drives the wall, $w_w = -\hat w$, without the spectral operations. The first three actions
+      are ideal opposition control and the estimate takes over at the fourth. The correlation is 0.85 at the
+      third action, 0.31 at the fifth and below zero from the seventh. $\hat w$ grows to about seven times its
+      initial rms, in spanwise stripes about 14 wall units apart. The estimate changes the flow, and the new
+      flow is unlike the data the network was trained on.
+    figures:
+      - videos: [w_true_no_operations, w_estimated_no_operations]
+        labels: ["$w$", "$\\hat w$"]
+        axes: estimate_flat
+        kind: frame
+        frame: [6.043, 2.212, 92.086]
+        ratio: 3.07522
+        stack: true
+        caption: >-
+          In this run $\hat w$, and so $w_w$, also takes a non-zero mean over the plane. The fields are shown
+          as recorded.
+        bars: [w, w_estimated]
+
+  - id: spectra
+    title: Where the error grows
+    text: >-
+      Premultiplied spanwise spectra $k_y^+ E_{ww}$ of $w$ (light) and $\hat w$ (orange) at each instant; the
+      dashed grey line is $w$ under ideal opposition control. Without the operations the energy of $\hat w$
+      piles up around $k_y^+ = 0.45$, more than two decades too high, and the true $w$ follows. The final
+      controller removes the shaded band, $k_y^+ \ge 0.26$, and rescales each remaining mode to the reference
+      spectrum.
+    figures:
+      - videos: [spectra_no_operations, spectra_wall_only]
+        labels: [Without the operations, Final controller]
+        ratio: 1.5625
+
+  - id: outcomes
+    title: Same start, three outcomes
+    text: >-
+      Below, the wall velocity $w_w$. Above, the true $w$ on the detection plane. Under ideal opposition
+      control the lower surface mirrors the upper one, one action late, and drag drops by 22.7%. The final
+      controller sees only the wall: the same network retrained twice on its own closed-loop data, with the
+      spectral operations. It keeps 19.7%. Without the operations the loop diverges and drag ends about 4%
+      above the uncontrolled value.
+    figures:
+      - videos: [control_stack_opposition, control_stack_wall_only, control_stack_no_operations]
+        labels: [Ideal opposition, Wall only, Without the operations]
+        axes: control_stack
+        kind: layer
+        ratio: 1.57453
+        caption: >-
+          Height and colour show the same quantity. The gap is enlarged: the plane is really 14 wall units
+          above the wall. Heights are cut at $|w| = 0.1\,U_b$, so the diverging run looks flatter than it is.
+        bars: [wall_velocity, w]
+
+  - id: through
+    title: Seeing through the wall
+    text: >-
+      Bottom to top: the wall shear stress the network reads, $\tau_x / \langle\tau_x\rangle_0$, its estimate
+      $\hat w$, and the true $w$. Offline the two upper surfaces are near copies. In the final controller they
+      still agree, at a correlation of about 0.85. Without the operations they part within a few actions.
+    figures:
+      - videos: [estimate_stack_offline, estimate_stack_wall_only, estimate_stack_no_operations]
+        labels: [Offline, Wall only, Without the operations]
+        axes: estimate_stack
+        kind: layer
+        ratio: 1.19347
+        caption: >-
+          Gaps enlarged as above. The offline clip comes from another part of the record, so it shows other
+          instants than the two closed-loop runs.
+        bars: [wall_shear, w_estimated, w]
+
+  - id: late
+    title: Long after the start
+    text: >-
+      Ideal opposition control and the wall-only controller, 600 $t^+$ after the start, at the time scale of
+      the channel page: one second of video is $40\,t^+$. Height is $u'$ on the detection plane, colour is
+      $w_w$.
+    figures:
+      - videos: [relief_opposition, relief_wall_only]
+        labels: [Ideal opposition, Wall only]
+        axes: relief
+        kind: layer
+        ratio: 2.31944
+        caption: >-
+          The colour range is $\pm 0.02\,U_b$, half that of the channel page: opposition control acts more
+          weakly.
+        bars: [wall_velocity_relief]

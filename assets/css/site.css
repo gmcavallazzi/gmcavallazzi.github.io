@@ -282,7 +282,7 @@ body:not(.home) main { padding-top: 60px; }
 .fsec-head p { margin: 0; color: var(--mute); font-size: 16px; max-width: 40em; }
 .fig { margin: 0 0 36px; }
 .vids { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 900px) { .pair:not(.stack) .vids { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .pair:not(.stack) .vids { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio:not(.stack) .vids { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .vbox { position: relative; background: #07090d; border-radius: 6px; overflow: hidden; }
 .vbox video, .vbox > img:not(.ax) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .vbox.layer .ax { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -321,18 +321,19 @@ body:not(.home) main { padding-top: 60px; }
 .fig.narrow { max-width: 640px; }
 
 /* Three doors under the fly-over */
-.gates { display: grid; gap: 16px; padding-block: 12px clamp(48px, 7vw, 88px); --faint: rgba(255,255,255,.22); --red: #f08a72; --blue: #7fb8e0; --mute: rgba(255,255,255,.6); }
-@media (min-width: 760px) { .gates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.gates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-block: 12px clamp(48px, 7vw, 88px); --faint: rgba(255,255,255,.22); --red: #f08a72; --blue: #7fb8e0; --mute: rgba(255,255,255,.6); }
+@media (min-width: 560px) { .gates { gap: 16px; } }
+@media (min-width: 1000px) { .gates { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .gates a { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #10141d; box-shadow: 0 0 0 1px rgba(255,255,255,.12); color: #fff; text-decoration: none; transition: box-shadow .2s, transform .2s; }
 .gates a:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.45), 0 18px 40px -20px rgba(0,0,0,.9); transform: translateY(-2px); }
-.gate-art { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #07090d; }
+.gate-art { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #07090d; }
 .gate-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .gates a:hover .gate-art img { transform: scale(1.05); }
 .gate-art.sketch { display: grid; place-items: center; padding: 6% 8%; }
 .gate-art .sk { color: #fff; width: 100%; height: 100%; }
-.gate-label { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px 22px; font: 400 clamp(22px, 1.9vw, 28px)/1.15 var(--serif); white-space: nowrap; }
+.gate-label { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: clamp(12px, 1.6vw, 18px) clamp(14px, 1.6vw, 20px) clamp(14px, 1.8vw, 20px); font: 400 clamp(17px, 1.7vw, 24px)/1.15 var(--serif); }
 .gate-label code { font: 600 .88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: -0.02em; }
-.gates .arr { width: 28px; height: 28px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.gates .arr { width: clamp(20px, 2vw, 28px); height: clamp(20px, 2vw, 28px); flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
 .gates a:hover .arr { transform: translateX(5px); }
 .cspot { scroll-margin-top: 80px; }
 .fig.fit .vids { max-width: min(100%, calc((100svh - 200px) * 0.99)); }

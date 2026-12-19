@@ -19,6 +19,7 @@ push to `main` and GitHub rebuilds it.
 | /flow/ page sections, labels, captions, colour bars | `_data/flow.yml`, `flow.html` |
 | Flow videos, posters, axes, colour bars | `assets/flow/`, made by `_tools/ingest_flow_assets.py` |
 | /convection/ page | `_data/convection.yml`, `convection.html`, `assets/convection/` |
+| /opposition/ page | `_data/opposition.yml`, `opposition.html`, `assets/opposition/` |
 | Layout shared by the two video pages | `_layouts/vis.html` |
 | Blog posts | `_posts/YYYY-MM-DD-title.md` |
 
@@ -33,6 +34,9 @@ The renders come from the `website_assets` folder. To refresh them, run
 it strips audio, moves the MP4 index to the front so videos start streaming at once,
 and writes a WebP poster for each video. Then edit `_data/flow.yml` if a file name changed. For the convection package:
 `python3 _tools/ingest_flow_assets.py /path/to/website_assets_convection convection 6`
+For the opposition package: `python3 _tools/ingest_flow_assets.py /path/to/website_assets_opposition opposition 5`.
+The method diagram goes to `assets/opposition/stills/training_and_deployment.webp` by hand.
+Re-encode the videos with a keyframe every second (`-g 24`), or the in-step playback stalls in Safari.
 (posters at 6 s, because those clips fade in from black).
 Two videos in one figure (`names:` with two entries) start together and stay in step.
 

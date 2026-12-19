@@ -13,7 +13,7 @@ layout: default
   </div>
 
   {% for f in s.figures %}
-  <figure class="fig{% if f.videos.size > 1 %} pair{% endif %}{% if f.stack %} stack{% endif %}{% if f.narrow %} narrow{% endif %}{% if f.fit %} fit{% endif %}" data-sync>
+  <figure class="fig{% if f.videos.size > 1 %} pair{% endif %}{% if f.videos.size > 2 %} trio{% endif %}{% if f.stack %} stack{% endif %}{% if f.narrow %} narrow{% endif %}{% if f.fit %} fit{% endif %}" data-sync>
     <div class="vids">
       {% for v in f.videos %}
         {% assign i = forloop.index0 %}

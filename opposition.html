@@ -1,0 +1,24 @@
+---
+layout: vis
+vis: opposition
+assets: /assets/opposition/
+title: Opposition control from the wall
+permalink: /opposition/
+body_class: night
+math: true
+description: Flow visualisations of opposition control driven by a neural estimator that reads only the wall.
+---
+{% assign base = page.assets | relative_url %}
+{% assign p = site.data.papers | where: "id", "offline" | first %}
+<section class="wrap page flow-head">
+  <h1>Opposition control from the wall</h1>
+  <p class="lead">Opposition control blows and sucks at the wall against the wall-normal velocity $w$ measured 14 wall units above it, and cuts drag by about 23%. A real wall cannot measure $w$ there. A recurrent network estimates it from the wall shear stress alone. It is nearly exact on recorded data and unstable once it drives the wall. Filtering the estimate and retraining the network on its own closed-loop data makes it work, at 19.7%.</p>
+  <p class="refs"><a href="https://arxiv.org/abs/{{ p.arxiv }}">{{ p.short }}</a></p>
+  <figure class="fig loop">
+    <div class="vbox plain" style="aspect-ratio: 1.7778"><img src="{{ base }}stills/training_and_deployment.webp" alt="Diagram of the method. Top: training runs that record the wall shear stress and the true w, fit the network and drive the next run. Bottom: deployment, from wall shear stress through the network, a low-pass filter and spectral matching to the opposition law at the wall." loading="lazy"></div>
+    <div class="figfoot">
+      <figcaption>Top: training. Each run records $\tau_x$, $\tau_y$ and $w$ at every action; the network is fitted to $w$ and then drives the wall of the next run. Bottom: deployment, from wall measurements only. The small fields are real data.</figcaption>
+    </div>
+  </figure>
+  <nav class="scroll toc">{% for s in site.data.opposition.sections %}<a href="#{{ s.id }}">{{ s.title }}</a>{% endfor %}</nav>
+</section>
