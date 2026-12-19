@@ -1,5 +1,5 @@
 {% assign s = include.s %}{% assign base = include.base %}
-<figure class="gal">
+<figure class="gal" id="{{ s.name }}">
   <button class="shot" type="button" aria-label="Enlarge: {{ s.title }}">
     <span class="shot-frame" style="--r: {{ s.ratio }}; aspect-ratio: {{ s.ratio }}"><img class="still" src="{{ base }}stills/{{ s.name }}.webp" data-full="{{ base }}stills/{{ s.name }}_full.webp" alt="{{ s.title }}" loading="lazy"><img class="ax" src="{{ base }}axes/{{ s.name }}_dark.svg" alt="" loading="lazy"></span>
   </button>

@@ -1,11 +1,12 @@
 # Gallery of the /torchannel/ page. Files in assets/torchannel/. From website_assets_torchannel/manifest.json.
-# code: the solver that made the picture. Only the canopy stills are torChannel; the channel ones are slChannel.
+# All computed with torChannel, except the small Re_tau = 180 box of channel_re900_next_to_re180 (CaNS).
+# group: canopy or channel.
 
 - name: canopy_few_filaments_vortices_speed
   title: "Vortices around a few filaments"
   code: torChannel
   ratio: 1.336
-  text: "Slow fluid creeps between the filaments while fast fluid passes over them. Thin vortices form in pairs along the sides of the filaments, often joined by an arch over the tip. Above the tips, much larger vortices form and climb into the fast flow. Purple is slow, yellow is fast."
+  text: "Slow fluid, $|\\mathbf u| \\ll U_b$, between the filaments and fast fluid above the tips, $z > h$. Thin vortex pairs line the sides of each filament, often closed by an arch over the tip. Above $z = h$ larger vortices grow and climb into the fast stream."
   how: "Surfaces of the Q criterion, $Q = 110\\,(U_b/H)^2$, coloured by speed. Velocity interpolated on a grid four times finer. Note: a filament is about two grid cells thick, so the small ripples along it are not reliable detail. The large vortices continue beyond the region shown, where they are cut."
   bars: [speed_canopy]
 
@@ -13,7 +14,7 @@
   title: "Vortices rising from a group of filaments"
   code: torChannel
   ratio: 1.35949
-  text: "The same place seen from further back. The vortices around the filaments stay small and slow. The larger ones above the tips lean downstream and reach well into the fast flow."
+  text: "The same region from further back, up to $z = 0.95H$. Vortices inside the canopy, $z < h$, stay small and slow. Those above the tips lean downstream and reach well into the fast flow."
   how: "$Q = 130\\,(U_b/H)^2$, coloured by speed, up to $0.95H$ above the wall. Velocity interpolated on a grid three times finer."
   bars: [speed_canopy]
 
@@ -21,7 +22,7 @@
   title: "Wakes inside the canopy"
   code: torChannel
   ratio: 1.75788
-  text: "A cut through the canopy just below the tips. Each filament leaves a dark wake of slow fluid behind it, and bright gusts from above push through the gaps. At this instant the fluid moves backwards over about a tenth of the plane."
+  text: "$u/U_b$ on the plane $z = 0.2H = 0.8h$, just below the tips. Each filament leaves a wake with $u \\approx 0$, and sweeps from above push high $u$ through the gaps. At this instant $u < 0$ on about a tenth of the plane."
   how: "Streamwise velocity at $z = 0.2H$, which is 80% of the filament height."
   bars: [wakes_u]
 
@@ -29,7 +30,7 @@
   title: "The canopy from the side"
   code: torChannel
   ratio: 2.70756
-  text: "The flow from the side, moving from left to right. Inside the canopy the fluid is almost stopped. Above it the speed rises quickly, and this strong shear at the tips feeds the vortices drawn in front of the plane."
+  text: "$u/U_b$ on an $x$–$z$ plane, flow from left to right. For $z < h$ the fluid is almost at rest. Above the tips $u$ rises steeply, and this shear layer feeds the vortices in front of the plane, coloured by $z/H$."
   how: "The plane shows the streamwise velocity. The vortices, $Q = 86\\,(U_b/H)^2$ above the tips, are coloured by height. They lie in the $0.9H$ of fluid in front of the plane."
   bars: [slice_u, height_canopy_vortices]
 
@@ -37,7 +38,7 @@
   title: "Slow fluid rising above the canopy"
   code: torChannel
   ratio: 1.96791
-  text: "Large regions of slow fluid rising above the canopy, several filament heights long. They fill about 9% of the flow above the tips but carry about 40% of the momentum exchanged between the canopy and the flow above."
+  text: "Regions with $u' < -0.3\\,U_b$ above the tips, several $h$ long. They fill about 9% of the volume above $z = h$ but carry about 40% of the momentum exchanged between the canopy and the flow above."
   how: "Surfaces of $u' = -0.3\\,U_b$ above the tips, lightly smoothed, coloured by height."
   bars: [height_canopy_low_speed]
 
@@ -45,54 +46,54 @@
   title: "Vortices and slow fluid above the canopy"
   code: torChannel
   ratio: 1.89338
-  text: "Slow fluid rising out of the canopy, with the vortices around it. The link between the two is weaker than in the channel: the slow regions fill 9% of the flow above the tips and hold 13% of the vortices."
+  text: "Slow fluid, $u' = -0.3\\,U_b$ in green, with the vortices around it, all above $z = h$. The two are less tied than in the channel: the slow regions fill 9% of the volume and hold 13% of the vortices."
   how: "$u' = -0.3\\,U_b$, smoothed; vortices $Q = 100\\,(U_b/H)^2$, both above the tips, over the whole canopy."
   bars: [speed_canopy_mixed, low_speed_canopy]
 
 - name: channel_low_speed_streaks_near_wall
   title: "Low-speed streaks at the wall"
-  code: slChannel
+  code: torChannel
   ratio: 2.16092
-  text: "Next to the wall the flow organises itself into long, narrow streaks of slow fluid, aligned with the stream. At this Reynolds number they are tiny compared with the channel, so many of them fit side by side in the picture."
+  text: "Streaks of $u' = -3\\,u_\\tau$ for $z^+ < 100$, over a wall coloured by $\\tau_w/\\langle\\tau_w\\rangle$. They are long, narrow and aligned with $x$. At $Re_\\tau \\approx 900$ they are small against $H$, so many fit side by side."
   how: "Surfaces of $u' = -3\\,u_\\tau$ below $z^+ = 100$, coloured by height. The wall shows the friction divided by its mean."
   bars: [height_streaks, wall_shear]
 
 - name: channel_low_speed_structures_far_from_wall
   title: "Large low-speed structures"
-  code: slChannel
+  code: torChannel
   ratio: 1.8378
-  text: "Further from the wall the slow regions are much larger: some run along a good part of the box and reach the middle of the channel. They fill about 16% of this part of the flow but carry about half of its turbulent momentum transfer. Structures like these need a high Reynolds number to separate clearly from the small streaks at the wall."
+  text: "$u' = -1.2\\,u_\\tau$ from $z^+ = 100$ to the centreline $z = H$, with the small scales filtered out. Some structures run along much of $L_x$. They fill about 16% of this volume and carry about half of its turbulent momentum transfer. They separate from the wall streaks only at high $Re_\\tau$."
   how: "Surfaces of $u' = -1.2\\,u_\\tau$ from $z^+ = 100$ to the middle of the channel, smoothed to remove the small scales, coloured by height. Note: the flat tops are the middle of the channel, where the picture stops."
   bars: [height_low_speed]
 
 - name: channel_re900_next_to_re180
   title: "Two Reynolds numbers at the same scale"
-  code: slChannel (large box) and CaNS (small box)
+  code: torChannel (large box) and CaNS (small box)
   ratio: 1.58912
-  text: "The same kind of flow at two Reynolds numbers, drawn at the same scale in wall units: 180 in front, 900 behind. The smallest vortices have the same size in both. What changes is the room above them: at 900 there is space for larger motions and for many more vortices."
-  how: "The same vortex level in both, $Q^+ = 0.0093$ (the level used in the $Re_\\tau = 180$ videos on this site), coloured by height. Walls: friction divided by its mean. The $Re_\\tau = 180$ flow was computed with CaNS and the other with slChannel. The small box is 1922 × 576 wall units, the large one 5670 × 2835."
+  text: "$Re_\\tau = 180$ in front and $Re_\\tau \\approx 900$ behind, at the same scale in wall units and the same $Q^+$. The smallest vortices have the same size in $+$ units. At 900 the extra height, $H^+ \\approx 900$ against 180, holds larger motions and many more vortices."
+  how: "The same vortex level in both, $Q^+ = 0.0093$ (the level used in the $Re_\\tau = 180$ videos on this site), coloured by height. Walls: friction divided by its mean. The $Re_\\tau = 180$ flow was computed with CaNS, the other with torChannel. The small box is 1922 × 576 wall units, the large one 5670 × 2835."
   bars: [height_vortices, wall_shear]
 
 - name: channel_zoom_vortices_speed
   title: "Vortices above the wall"
-  code: slChannel
+  code: torChannel
   ratio: 1.80238
-  text: "A close view of the vortices above the wall. Those lying near the wall are slow and stretched along the stream. Higher up they stand at an angle, and some bend into arches, the hairpin vortices of wall turbulence."
+  text: "A close view, $1170 \\times 810$ wall units and $z^+ < 450$, coloured by $|\\mathbf u|/U_b$. Near the wall the vortices are slow and stretched along $x$. Higher up they tilt, and some bend into hairpins."
   how: "$Q^+ = 0.0093$, coloured by speed, over 1170 × 810 wall units and up to $z^+ = 450$. Velocity interpolated on a grid twice finer."
   bars: [speed_channel]
 
 - name: channel_mixed_near_wall_solid
   title: "Vortices and streaks at the wall"
-  code: slChannel
+  code: torChannel
   ratio: 1.91699
-  text: "The slow streaks at the wall with the vortices that surround and ride over them."
+  text: "Streaks $u' = -3\\,u_\\tau$ for $z^+ < 100$ in green, and vortices $Q^+ = 0.019$ for $z^+ < 250$ coloured by $|\\mathbf u|/U_b$. The vortices flank the streaks and ride over them."
   how: "Streaks $u' = -3\\,u_\\tau$ below $z^+ = 100$; vortices $Q^+ = 0.019$ below $z^+ = 250$. Region: 2700 × 1350 wall units."
   bars: [speed_channel, low_speed_channel_near_wall]
 
 - name: channel_mixed_outer_clear
   title: "Vortices and large low-speed structures"
-  code: slChannel
+  code: torChannel
   ratio: 1.78035
-  text: "Away from the wall, arched vortices gather around the large slow structures. These structures fill 13% of the volume shown and hold 24% of the vortices."
+  text: "$u' = -1.4\\,u_\\tau$ in green from $z^+ = 100$ to $z = H$, with the vortices where $Q > 4\\,Q_{\\mathrm{rms}}(z)$. Arched vortices gather on the slow structures: these fill 13% of the volume and hold 24% of the vortices."
   how: "$u' = -1.4\\,u_\\tau$, smoothed; vortices where $Q$ is four times its rms at the same height. From $z^+ = 100$ to the middle of the channel, whole box."
   bars: [speed_channel_outer, low_speed_channel_outer]

@@ -14,7 +14,7 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
   <p class="lead">DNS and LES of turbulent channel flow on one GPU, written entirely in PyTorch. Every field is a tensor and every operator a tensor operation, so the solver can be read, changed and stepped from a Python loop.</p>
   <ul class="tags">{% for t in tc.tags %}<li>{{ t }}</li>{% endfor %}</ul>
   <p class="refs"><a href="{{ tc.url }}">Source on GitHub</a><span>MIT licence</span></p>
-  <nav class="scroll toc"><a href="#equations">Equations</a><a href="#grid">Grid</a><a href="#time">Time step</a><a href="#pressure">Pressure</a><a href="#les">LES</a><a href="#canopy-ibm">Canopies</a><a href="#speed">Precision and speed</a><a href="#canopy">Canopy pictures</a><a href="#channel">Channel pictures</a></nav>
+  <nav class="scroll toc"><a href="#equations">Equations</a><a href="#grid">Grid</a><a href="#time">Time step</a><a href="#pressure">Pressure</a><a href="#les">LES</a><a href="#canopy-ibm">Canopies</a><a href="#speed">Precision and speed</a><a href="#pictures">Pictures</a></nav>
 </section>
 
 <section class="wrap fsec tc-sec" id="equations">
@@ -88,36 +88,13 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
   <div class="fsec-head"><h2>From Python</h2><p>The solver is a Python object. It can be stepped from a loop, with wall blowing and suction as the action and the wall shear stress as the observation, and wrapped as a <code>gymnasium</code> environment. Gradients do not flow through the solver: the environment is meant for gradient-free methods and RL.</p></div>
 </section>
 
-<section class="wrap fsec gal-sec" id="canopy">
-  <div class="fsec-head"><h2>Canopy</h2><p>Computed with torChannel. Flow through and above 1728 rigid filaments, placed at random inside a regular lattice, $0.25H$ tall and $0.024H$ thick, where $H$ is the depth of the flow above the tips. $Re_b = 6000$, about 920 on the friction velocity at the tips. Box $6.28H \times 4.71H \times 1.25H$. One instant.</p></div>
-  <div class="gallery">{% for s in g %}{% if s.code == 'torChannel' %}{% include gal_item.html s=s base=base %}{% endif %}{% endfor %}</div>
-</section>
-
-<section class="wrap fsec gal-sec" id="channel">
-  <div class="fsec-head"><h2>Channel at $Re_\tau \approx 900$</h2><p>Computed with <a href="https://github.com/gmcavallazzi/SLchannel">SLchannel</a>, the semi-Lagrangian code that began as a fork of torChannel, not with torChannel itself. DNS between two walls with 157 million points, in a box $6.28H \times 3.14H$, or 5670 × 2835 wall units. The pictures show the lower half at one instant.</p></div>
-  <div class="gallery">{% for s in g %}{% if s.code != 'torChannel' %}{% include gal_item.html s=s base=base %}{% endif %}{% endfor %}</div>
+<section class="wrap fsec" id="pictures">
+  <div class="fsec-head"><h2>Pictures</h2><p>Instantaneous fields computed with torChannel: a filamentous canopy and a channel at $Re_\tau \approx 900$, with $Q$-criterion vortices, low-speed structures and slices.</p></div>
+  <div class="teaser">{% assign picks = "canopy_few_filaments_vortices_speed,channel_mixed_outer_clear,canopy_mixed_whole_clear" | split: "," %}{% for n in picks %}{% assign s = g | where: "name", n | first %}<a href="{{ '/gallery/' | relative_url }}#{{ s.name }}"><span class="shot-frame" style="aspect-ratio: {{ s.ratio }}"><img class="still" src="{{ base }}stills/{{ s.name }}.webp" alt="{{ s.title }}" loading="lazy"></span></a>{% endfor %}</div>
+  <p class="more"><a href="{{ '/gallery/' | relative_url }}">All twelve in the gallery</a></p>
 </section>
 
 <section class="wrap fsec fnote">
-  <p>Statistics are checked against Moser, Kim &amp; Mansour (1999), Lee &amp; Moser (2015) and Vreman &amp; Kuerten (2014). The comparison of the canopy with Monti et al. (2022) is still running. One GPU only, with no MPI; no scalar transport. Shaded 3D surfaces can look lighter or darker than their colour bar; the bars are exact for the two slices. Click a picture to see it at full size.</p>
+  <p>Statistics are checked against Moser, Kim &amp; Mansour (1999), Lee &amp; Moser (2015) and Vreman &amp; Kuerten (2014). The comparison of the canopy with Monti et al. (2022) is still running. One GPU only, with no MPI; no scalar transport.</p>
 </section>
 
-<dialog class="lb" aria-label="Picture at full size">
-  <button class="lb-x" type="button" aria-label="Close">×</button>
-  <div class="lb-in"></div>
-</dialog>
-
-<script>
-{
-  const dlg = document.querySelector('.lb'), box = dlg.querySelector('.lb-in');
-  document.querySelectorAll('.gal').forEach(f => f.querySelector('.shot').addEventListener('click', () => {
-    box.replaceChildren(f.querySelector('.shot-frame').cloneNode(true), f.querySelector('.gal-more').cloneNode(true));
-    const img = box.querySelector('.still');
-    img.loading = 'eager'; img.src = img.dataset.full;
-    box.querySelector('.gal-more').hidden = false;
-    dlg.showModal();
-  }));
-  dlg.querySelector('.lb-x').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-}
-</script>

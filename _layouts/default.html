@@ -26,7 +26,7 @@
     <a class="me" href="{{ '/' | relative_url }}">G. M. Cavallazzi</a>
     <nav>
       {% assign flowpage = site.pages | where: "url", "/flow/" | first %}
-      {% assign nav = "Research:/#research,Code:/code/,Writing:/writing/,About:/about/" | split: "," %}
+      {% assign nav = "Research:/#research,Code:/code/,Gallery:/gallery/,Writing:/writing/,About:/about/" | split: "," %}
       {% for item in nav %}{% assign p = item | split: ":" %}
       <a href="{{ p[1] | relative_url }}"{% if page.url contains p[1] %} aria-current="page"{% endif %}>{{ p[0] }}</a>
       {% endfor %}

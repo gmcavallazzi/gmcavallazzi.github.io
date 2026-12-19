@@ -20,7 +20,8 @@ push to `main` and GitHub rebuilds it.
 | Flow videos, posters, axes, colour bars | `assets/flow/`, made by `_tools/ingest_flow_assets.py` |
 | /convection/ page | `_data/convection.yml`, `convection.html`, `assets/convection/` |
 | /opposition/ page | `_data/opposition.yml`, `opposition.html`, `assets/opposition/` |
-| /torchannel/ page | `torchannel.html` (equations), `_data/torchannel_gallery.yml` + `_includes/gal_item.html` (pictures), `assets/torchannel/` |
+| /torchannel/ page | `torchannel.html` (equations and a three-picture teaser) |
+| /gallery/ page | `gallery.html`, `_data/torchannel_gallery.yml`, `_includes/gal_item.html`, `assets/torchannel/` |
 | Layout shared by the two video pages | `_layouts/vis.html` |
 | Blog posts | `_posts/YYYY-MM-DD-title.md` |
 

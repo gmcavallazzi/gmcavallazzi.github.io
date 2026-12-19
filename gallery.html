@@ -1,0 +1,49 @@
+---
+layout: default
+title: Gallery
+permalink: /gallery/
+body_class: night
+math: true
+description: Instantaneous fields of turbulent channel and canopy flows computed with torChannel.
+---
+{% assign g = site.data.torchannel_gallery %}
+{% assign base = '/assets/torchannel/' | relative_url %}
+<section class="wrap page flow-head">
+  <h1>Gallery</h1>
+  <p class="lead">Single instants of two turbulent flows, computed with <a href="{{ '/torchannel/' | relative_url }}">torChannel</a>. Vortices are surfaces of the $Q$ criterion, slow fluid is a surface of negative $u'$. Click a picture to see it at full size, with its colour bars and how it was drawn.</p>
+  <nav class="scroll toc"><a href="#canopy">Canopy</a><a href="#channel">Channel at $Re_\tau \approx 900$</a></nav>
+</section>
+
+<section class="wrap fsec gal-sec" id="canopy">
+  <div class="fsec-head"><h2>Canopy</h2><p>Open channel over 1728 rigid filaments of height $h = 0.25H$ and diameter $0.024H$, placed at random inside a regular lattice. $H$ is the depth of the flow above the tips. $Re_b = U_bH/\nu = 6000$, and $Re_\tau \approx 920$ on the friction velocity at the tips. Box $6.28H \times 4.71H \times 1.25H$, one instant.</p></div>
+  <div class="gallery">{% for s in g %}{% if s.name contains 'canopy' %}{% include gal_item.html s=s base=base %}{% endif %}{% endfor %}</div>
+</section>
+
+<section class="wrap fsec gal-sec" id="channel">
+  <div class="fsec-head"><h2>Channel at $Re_\tau \approx 900$</h2><p>DNS between two walls at $Re_\tau \approx 900$ with 157 million points, in a box $L_x \times L_y \times 2H = 6.28H \times 3.14H \times 2H$, or $5670 \times 2835$ wall units in plan. The pictures show the lower half at one instant. $H$ is the half height, $U_b$ the bulk velocity, $u_\tau$ the friction velocity, and $u'$ the departure from the mean at the same $z$.</p></div>
+  <div class="gallery">{% for s in g %}{% unless s.name contains 'canopy' %}{% include gal_item.html s=s base=base %}{% endunless %}{% endfor %}</div>
+</section>
+
+<section class="wrap fsec fnote">
+  <p>Percentages describe the instant shown, not long-time averages. Lit 3D surfaces can look lighter or darker than their colour bar; the bars are exact for the two slices.</p>
+</section>
+
+<dialog class="lb" aria-label="Picture at full size">
+  <button class="lb-x" type="button" aria-label="Close">×</button>
+  <div class="lb-in"></div>
+</dialog>
+
+<script>
+{
+  const dlg = document.querySelector('.lb'), box = dlg.querySelector('.lb-in');
+  document.querySelectorAll('.gal').forEach(f => f.querySelector('.shot').addEventListener('click', () => {
+    box.replaceChildren(f.querySelector('.shot-frame').cloneNode(true), f.querySelector('.gal-more').cloneNode(true));
+    const img = box.querySelector('.still');
+    img.loading = 'eager'; img.src = img.dataset.full;
+    box.querySelector('.gal-more').hidden = false;
+    dlg.showModal();
+  }));
+  dlg.querySelector('.lb-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+}
+</script>
