@@ -1,0 +1,142 @@
+# The /flow/ page. Files live in assets/flow/ (videos, axes, colour bars, stills, posters).
+# Captions follow website_assets/CAPTIONS.txt. Keep them short.
+#
+# Each figure:
+#   videos: one or two names (two = shown side by side, started together, kept in step)
+#   labels: optional labels drawn over each video
+#   axes:   stem of the axes file in assets/flow/axes/ ; kind: layer (same size, on top) or frame (larger, video in a hole)
+#   frame:  for kind frame, the hole as % of the frame file: [left, top, width]
+#   bars:   colour bars, in assets/flow/colorbars/NAME_dark.svg
+#   ratio:  width / height of the video (or of the frame file for kind frame)
+#
+# Text can hold LaTeX between $ signs ($u'$, $z^+ = 14$); KaTeX renders it in the page.
+
+note: >-
+  Time: in the vortex and cross-section views one second of video is $3.5\,H/U_b$ ($41\,t^+$); in the wall and network views it is 8 control actions, $3.4\,H/U_b$ ($40\,t^+$). $x$ is streamwise, $y$ spanwise and $z$ normal to the wall; wall units use the uncontrolled $u_\tau$. Pairs start together and stay in step. The flow is not periodic: each loop blends its last second into its first. Shaded 3D surfaces can look lighter or darker than their colour bar; the bars are exact for the flat views.
+
+sections:
+  - id: vortices
+    title: Fewer vortices
+    text: >-
+      The same run with and without control. Vortices are iso-surfaces of $Q$ at the same level in both,
+      so their number can be compared, coloured by $z^+$. The wall is coloured by the velocity it imposes,
+      $w_w$: red blows, blue sucks. Without control $w_w = 0$ and the wall is white.
+    figures:
+      - videos: [vortices_controlled, vortices_no_control]
+        labels: [Controlled, No control]
+        axes: vortices
+        kind: layer
+        ratio: 2.1613
+        bars: [vortex_height, wall_velocity_vortex_videos]
+
+  - id: streaks
+    title: Vortices and streaks
+    text: >-
+      As above, with the low-speed streaks in green: iso-surfaces of $u' = -0.2\,U_b$ below $z^+ = 60$.
+    figures:
+      - videos: [vortices_streaks_controlled, vortices_streaks_no_control]
+        labels: [Controlled, No control]
+        axes: vortices_streaks
+        kind: layer
+        ratio: 2.1613
+        bars: [vortex_height, wall_velocity_vortex_videos, streaks]
+
+  - id: section
+    title: From the side
+    text: >-
+      A $y$–$z$ plane across the whole span, from the wall to $z^+ = 128$, moving downstream at
+      $0.69\,U_b$. Colour is $u$; arrows are $(v, w)$.
+    figures:
+      - videos: [section_controlled, section_no_control]
+        labels: [Controlled, No control]
+        axes: section
+        kind: frame
+        frame: [4.912, 2.358, 93.567]
+        ratio: 4.0330
+        stack: true
+        bars: [section_u]
+
+  - id: shear
+    title: Where the friction is
+    text: >-
+      Colour is the wall shear stress $\tau_w$ over its uncontrolled mean $\langle\tau_w\rangle_0$:
+      black is zero, pale yellow is 2.4 times the mean. The surface is not the shape of the wall. Its
+      height is $u'$ at $z^+ = 14$, the plane the controller reads, so ridges are fast streaks and
+      troughs slow ones.
+    figures:
+      - videos: [wall_shear_controlled, wall_shear_no_control]
+        labels: [Controlled, No control]
+        axes: wall_shear
+        kind: layer
+        ratio: 2.4
+        bars: [wall_shear]
+
+  - id: controller
+    title: Input above, action below
+    text: >-
+      Above, $u'$ at $z^+ = 14$: what the controller reads. Below, the $w_w$ that each of the
+      64 × 64 patches imposes in response, as both height and colour. The upper surface is drawn
+      $1.8\,H$ above the wall so both can be seen; it really sits at $0.08\,H$.
+    figures:
+      - videos: [sheets_stacked]
+        axes: sheets_stacked
+        kind: layer
+        ratio: 2.1053
+        bars: [seen_u, wall_velocity_wall_es]
+
+  - id: network
+    title: Inside one agent
+    text: >-
+      Every patch runs a copy of the same network: three 12 × 12 input tiles, two convolutions, 64 latent
+      values $x_n$, a GRU memory $h_n$ of 64 units and one action $a_n \in [-1, 1]$ ($-1$ sucks, $1$ blows).
+      These views follow one agent, patch (30, 20), over 64 actions.
+    figures:
+      - videos: [network_forward]
+        ratio: 2.5
+        caption: >-
+          The forward pass while the flow goes by. Left to right: the inputs ($u'$, $w'$ and the last
+          actions of the 3 × 3 neighbouring patches), the maps after each convolution, $x_n$, $h_n$ and $a_n$.
+        bars: [network_input_u, network_input_w, network_action, network_activation, network_latent, network_memory]
+      - videos: [network_attribution]
+        ratio: 2.5
+        caption: >-
+          The same, with the sensitivity of $a_n$ to each input cell, $x\,\partial a_n/\partial x$. For this
+          agent over these 64 actions, $u'$ holds 75% of it, $w'$ 11% and the neighbours' actions 14%.
+        bars: [network_sensitivity]
+      - videos: [network_zoom]
+        ratio: 2.5
+        caption: >-
+          One agent next to the $w_w$ around its patch, then the view pulls back to the whole wall:
+          4096 copies of the same network.
+        bars: [wall_velocity_wall_es]
+      - videos: [network_memory_maps]
+        ratio: 3.208
+        caption: >-
+          All 64 units of $h_n$, each drawn over the whole wall with its mean removed, ordered by how much
+          they weigh in $a_n$.
+        bars: [network_memory_maps]
+      - videos: [network_memory_swarm, network_stack]
+        labels: [Memory of 4096 agents, Layers between flow and wall]
+        axes_each: [null, network_stack]
+        kind: layer
+        ratios: [1.0, 0.8364]
+        caption: >-
+          Left: each dot is one agent's $h_n$ projected on its two main directions (42% of the variance),
+          coloured by $a_n$; the white line follows one agent. Right, top to bottom: $u'$ at $z^+ = 14$,
+          three units of $h_n$ and $w_w$, drawn far apart only so each layer is visible.
+        bars: [network_action, seen_u, network_stack_memory, wall_velocity_wall_es]
+
+  - id: controllers
+    title: Two controllers
+    text: >-
+      The same picture for both controllers. ES is the refined policy of the gradient-free paper; GRU-MARL
+      is the recurrent multi-agent controller of the reward-hacking paper. For GRU-MARL the $w_w$ colour
+      limit is its own, three times its rms $w_w$.
+    stills:
+      - file: still_es
+        label: ES
+        ratio: 2.2686
+      - file: still_gru_marl
+        label: GRU-MARL
+        ratio: 2.1508
+    bars: [vortex_height]

@@ -1,0 +1,26 @@
+---
+layout: vis
+vis: flow
+assets: /assets/flow/
+title: Inside a controlled channel
+permalink: /flow/
+body_class: night
+math: true
+description: Flow visualisations of turbulent channel flow under learned wall control, from the gradient-free and reward-hacking papers.
+---
+{% assign base = page.assets | relative_url %}
+{% assign es = site.data.papers | where: "id", "es" | first %}
+{% assign rh = site.data.papers | where: "id", "reward-hacking" | first %}
+<section class="wrap page flow-head">
+  <h1>Inside a controlled channel</h1>
+  <p class="lead">Turbulent half-channel flow at $Re_\tau = 180$. The wall is split into 64 × 64 patches that blow or suck, each driven by a copy of the same small network reading the flow just above it. In the run shown here drag drops by 26.5%.</p>
+  <p class="refs"><a href="https://arxiv.org/abs/{{ es.arxiv }}">{{ es.short }}</a><a href="https://arxiv.org/abs/{{ rh.arxiv }}">{{ rh.short }}</a></p>
+  <figure class="fig loop" data-sync>
+    <div class="vids">{% include vbox.html base=base name="control_loop" ratio=1.7778 %}</div>
+    <div class="figfoot">
+      <button class="pp" type="button" aria-pressed="false">Pause</button>
+      <figcaption>The control loop. Every $\Delta t^+ = 5$, each of the 4096 patches feeds $u'$, $w'$ and its neighbours' last actions through the same network and sets its own $w_w$. The weights $\theta$ are trained by GRU-MARL in a small box, then refined by ES on the full channel.</figcaption>
+    </div>
+  </figure>
+  <nav class="scroll toc">{% for s in site.data.flow.sections %}<a href="#{{ s.id }}">{{ s.title }}</a>{% endfor %}</nav>
+</section>

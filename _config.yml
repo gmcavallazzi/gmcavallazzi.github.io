@@ -1,0 +1,29 @@
+title: Giorgio Maria Cavallazzi
+description: CFD and machine learning research by Giorgio Maria Cavallazzi, A*STAR IAIC, Singapore.
+url: https://gmcavallazzi.github.io
+baseurl: ""
+author: Giorgio Maria Cavallazzi
+
+links:
+  scholar: https://scholar.google.com/citations?user=yKgKYhgAAAAJ&hl=en
+  orcid: https://orcid.org/0000-0001-7529-3256
+  github: https://github.com/gmcavallazzi
+  linkedin: https://linkedin.com/in/giorgiomcavallazzi
+  email: gio.cava10@gmail.com
+  work_email: cavallazzig@a-star.edu.sg
+
+permalink: /writing/:year/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+  math_engine: null
+plugins:
+  - jekyll-feed
+feed:
+  path: writing/feed.xml
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

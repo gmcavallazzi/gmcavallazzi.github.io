@@ -1,0 +1,11 @@
+{% assign ps = site.data.papers | where: "group", include.group | sort: "arxiv" | reverse %}
+<ol class="plist">
+  {% for p in ps %}
+  {% if p.doi %}{% assign href = p.doi %}{% elsif p.arxiv %}{% capture href %}https://arxiv.org/abs/{{ p.arxiv }}{% endcapture %}{% else %}{% assign href = nil %}{% endif %}
+  <li id="{{ p.id }}">
+    <h3>{% if href %}<a href="{{ href }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h3>
+    <p>{{ p.authors | replace: "G. M. Cavallazzi", "<b>G. M. Cavallazzi</b>" }}</p>
+    <p class="venue"><i>{{ p.venue }}</i>{% if p.ref %}, {{ p.ref }}{% endif %}{% if p.status %}, {{ p.status }}{% else %} ({{ p.year }}){% endif %}</p>
+  </li>
+  {% endfor %}
+</ol>

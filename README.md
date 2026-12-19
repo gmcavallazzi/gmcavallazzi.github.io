@@ -1,0 +1,52 @@
+# gmcavallazzi.github.io
+
+Personal site, built by GitHub Pages with Jekyll. No theme and no build step on your side:
+push to `main` and GitHub rebuilds it.
+
+## Where things live
+
+| What | File |
+|---|---|
+| Papers (home "Selected work" and /research/) | `_data/papers.yml` |
+| Side projects (with screenshots) | `_data/projects.yml` |
+| Repositories on /code/ and the home page | `_data/code.yml` |
+| Paper sketches | `_includes/sketch/`, made by `_tools/make_sketches.py` |
+| Language and profile icons | `_includes/icon/` (Simple Icons) |
+| Home page text | `index.html` |
+| About, experience, education | `about.html` |
+| Styles | `assets/css/site.css` |
+| Images | `assets/img/` |
+| /flow/ page sections, labels, captions, colour bars | `_data/flow.yml`, `flow.html` |
+| Flow videos, posters, axes, colour bars | `assets/flow/`, made by `_tools/ingest_flow_assets.py` |
+| /convection/ page | `_data/convection.yml`, `convection.html`, `assets/convection/` |
+| Layout shared by the two video pages | `_layouts/vis.html` |
+| Blog posts | `_posts/YYYY-MM-DD-title.md` |
+
+To feature a paper on the home page, set `featured: true` in `_data/papers.yml`.
+The first featured paper is the large one at the top; the rest become tiles, in file order.
+Each tile uses `short`, `hook`, `stats` and `sketch`.
+
+## Flow visualisations
+
+The renders come from the `website_assets` folder. To refresh them, run
+`python3 _tools/ingest_flow_assets.py /path/to/website_assets` (needs ffmpeg and Pillow):
+it strips audio, moves the MP4 index to the front so videos start streaming at once,
+and writes a WebP poster for each video. Then edit `_data/flow.yml` if a file name changed. For the convection package:
+`python3 _tools/ingest_flow_assets.py /path/to/website_assets_convection convection 6`
+(posters at 6 s, because those clips fade in from black).
+Two videos in one figure (`names:` with two entries) start together and stay in step.
+
+## Writing a post
+
+Copy `_drafts/example-post.md` into `_posts/` with the date in the name, e.g.
+`_posts/2027-01-15-why-the-reward-lied.md`, and push. Add `math: true` to the front
+matter to render LaTeX with KaTeX.
+
+## Preview locally
+
+```bash
+bundle install
+bundle exec jekyll serve --drafts
+```
+
+Then open http://localhost:4000.

@@ -1,0 +1,21 @@
+---
+layout: default
+title: Writing
+permalink: /writing/
+description: Articles by Giorgio Maria Cavallazzi on what he is working on.
+---
+<section class="wrap page">
+  <h1>Writing</h1>
+  <p class="lead">Notes on what I'm working on. <a href="{{ '/writing/feed.xml' | relative_url }}">RSS</a></p>
+</section>
+<section class="wrap">
+  {% if site.posts.size > 0 %}
+  <ul class="posts">
+    {% for post in site.posts %}
+    <li><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time><div><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<p>{{ post.description }}</p>{% endif %}</div></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing published yet.</p>
+  {% endif %}
+</section>

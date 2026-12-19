@@ -1,0 +1,83 @@
+---
+layout: default
+---
+{% assign vis = site.data[page.vis] %}
+{% assign base = page.assets | relative_url %}
+{{ content }}
+
+{% for s in vis.sections %}
+<section class="wrap fsec" id="{{ s.id }}">
+  <div class="fsec-head">
+    <h2>{{ s.title }}</h2>
+    <p>{{ s.text }}</p>
+  </div>
+
+  {% for f in s.figures %}
+  <figure class="fig{% if f.videos.size > 1 %} pair{% endif %}{% if f.stack %} stack{% endif %}{% if f.narrow %} narrow{% endif %}{% if f.fit %} fit{% endif %}" data-sync>
+    <div class="vids">
+      {% for v in f.videos %}
+        {% assign i = forloop.index0 %}
+        {% if f.axes_each %}{% assign ax = f.axes_each[i] %}{% else %}{% assign ax = f.axes %}{% endif %}
+        {% if f.ratios %}{% assign r = f.ratios[i] %}{% else %}{% assign r = f.ratio %}{% endif %}
+        {% if f.kind == 'frame' %}{% assign k = 'frame' %}{% elsif ax %}{% assign k = 'layer' %}{% else %}{% assign k = 'plain' %}{% endif %}
+        {% assign lbl = f.labels[i] %}{% assign fr = f.frame | join: ',' %}
+        {% include vbox.html base=base name=v axes=ax kind=k frame=fr ratio=r label=lbl %}
+      {% endfor %}
+    </div>
+    <div class="figfoot">
+      <button class="pp" type="button" aria-pressed="false">Pause</button>
+      {% if f.caption %}<figcaption>{{ f.caption }}</figcaption>{% endif %}
+      <div class="bars">{% for b in f.bars %}<img src="{{ base }}colorbars/{{ b }}_dark.svg" alt="Colour bar {{ b | replace: '_', ' ' }}">{% endfor %}</div>
+    </div>
+  </figure>
+  {% endfor %}
+
+  {% if s.stills %}
+  <div class="stills">
+    {% for st in s.stills %}
+    <figure class="fig"><div class="vbox plain" style="aspect-ratio: {{ st.ratio }}"><img src="{{ base }}stills/{{ st.file }}.webp" alt="Vortices over the controlled wall, controller {{ st.label }}"><span class="vlabel">{{ st.label }}</span></div></figure>
+    {% endfor %}
+  </div>
+  <div class="figfoot"><div class="bars">{% for b in s.bars %}<img src="{{ base }}colorbars/{{ b }}_dark.svg" alt="Colour bar {{ b | replace: '_', ' ' }}">{% endfor %}</div></div>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% if vis.note %}
+<section class="wrap fsec fnote">
+  <p>{{ vis.note }}</p>
+</section>
+{% endif %}
+
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const figs = [...document.querySelectorAll('[data-sync]')];
+  const load = v => { if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; } };
+  const vids = f => [...f.querySelectorAll('video')];
+  const start = f => {
+    const vs = vids(f); vs.forEach(load);
+    Promise.all(vs.map(v => v.readyState >= 3 ? 0 : new Promise(r => v.addEventListener('canplay', r, { once: true }))))
+      .then(() => { if (f.dataset.paused) return; const first = !f.dataset.started; f.dataset.started = '1'; vs.forEach(v => { if (first) v.currentTime = 0; v.play().catch(() => {}); }); });
+  };
+  const stop = f => vids(f).forEach(v => v.pause());
+  // keep pairs in step: the first video leads
+  figs.forEach(f => {
+    const [a, ...rest] = vids(f);
+    if (rest.length) a.addEventListener('timeupdate', () => rest.forEach(b => { if (Math.abs(b.currentTime - a.currentTime) > 0.08) b.currentTime = a.currentTime; }));
+    const btn = f.querySelector('.pp');
+    if (reduce) { f.dataset.paused = '1'; btn.textContent = 'Play'; btn.setAttribute('aria-pressed', 'true'); }
+    btn.addEventListener('click', () => {
+      if (f.dataset.paused) { delete f.dataset.paused; btn.textContent = 'Pause'; btn.setAttribute('aria-pressed', 'false'); start(f); }
+      else { f.dataset.paused = '1'; btn.textContent = 'Play'; btn.setAttribute('aria-pressed', 'true'); stop(f); }
+    });
+  });
+  // only the figures on screen play
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { if (!e.target.dataset.paused) start(e.target); else vids(e.target).forEach(load); }
+    else stop(e.target);
+  }), { rootMargin: '200px 0px' });
+  figs.forEach(f => io.observe(f));
+}
+</script>

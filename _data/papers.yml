@@ -1,0 +1,172 @@
+# Publications. Edit here; the home and research pages read from this file.
+# featured: true puts a paper in "Selected work" on the home page (in file order).
+# group: first   -> first-author papers
+#        coauthor -> papers where someone else is first author
+
+- id: reward-hacking
+  short: Reward hacking in physical RL
+  hook: A controller can report less drag while the flow costs more to drive. Three ways this happens in wall turbulence, and a controller that earns its reward.
+  stats:
+    - [15.5%, "drag reduction reported by a memoryless policy, while dissipation rose by more than half"]
+    - [17.3%, "less drag and 17.3% less dissipation with GRU-MARL"]
+  title: Reward hacking in physical reinforcement learning revealed by turbulent drag reduction
+  authors: G. M. Cavallazzi, M. Pérez Cuadrado, A. Pinelli
+  venue: Communications AI and Computing
+  status: under review
+  year: 2026
+  arxiv: "2606.06227"
+  code: https://github.com/gmcavallazzi/CaNS_GRU-MARL
+  group: first
+  featured: true
+  image: /assets/img/cans-loop.webp
+  summary: >-
+    A reinforcement-learning controller optimises the reward it is given, and in a
+    physical system that reward usually covers only part of what you want. The paper
+    names three ways this goes wrong: costs left out of the accounting, constraints
+    enforced outside the policy so that credit goes to the wrong agent, and observations
+    that miss the dynamics that matter. Wall turbulence shows all three, and there the
+    energy budget can be measured exactly. A memoryless policy reported 15.5% drag
+    reduction while raising total dissipation by more than half, and an open-loop stripe
+    pattern reported 33.2% while raising it by 14%. Our recurrent multi-agent controller,
+    with the zero-mean projection inside the actor, memory matched to the near-wall
+    timescales and a cost on wall power, reduced drag by 17.3% and dissipation by the
+    same amount. Opposition control reaches 21.4% with two and a half times the peak
+    actuation amplitude.
+  extra: >-
+    The code couples CaNS, a Fortran Navier–Stokes solver that runs on GPUs, to a
+    PyTorch multi-agent framework. CaNS runs as an MPI co-process, takes the wall
+    blowing and suction from Python as a time-dependent boundary condition, and sends
+    back the flow on a detection plane. The whole loop stays on the GPU. My RL control
+    interface has been merged into the public CaNS release.
+
+- id: whno
+  sketch: whno
+  short: Walsh–Hadamard neural operators
+  hook: A neural operator with a square-wave basis, for PDEs whose coefficients jump.
+  stats:
+    - ["7 of 7", "cases where the WHNO–FNO ensemble beat both models alone"]
+  title: Walsh–Hadamard neural operators for solving PDEs with discontinuous coefficients
+  authors: G. M. Cavallazzi, M. Pérez Cuadrado, A. Pinelli
+  venue: Journal of Computational Physics
+  ref: vol. 563, 115124
+  year: 2026
+  doi: https://doi.org/10.1016/j.jcp.2026.115124
+  arxiv: "2511.07347"
+  code: https://github.com/gmcavallazzi/WHNO
+  group: first
+  featured: true
+  summary: >-
+    Fourier neural operators struggle with discontinuous coefficients, because a
+    truncated Fourier series rings at a sharp interface. WHNO uses the Walsh–Hadamard
+    transform instead, whose basis functions are square waves. On heat conduction with
+    discontinuous conductivity and 2D Burgers with discontinuous initial conditions, it
+    had lower mean absolute error and lower H¹ error than an FNO with the same number of
+    parameters. A WHNO–FNO ensemble, with one weight fitted by cross-validation, beat
+    both models on their own in all seven geometries and initial conditions we tried,
+    including the ones where WHNO alone did not clearly beat FNO.
+
+- id: rbc
+  sketch: rbc
+  short: RL for convection control
+  hook: Convolutional, recurrent policies that control convection through wall heating a real heater could follow.
+  stats:
+    - ["−26%", "Nusselt number, Rayleigh–Bénard at Ra = 10⁴"]
+  title: Deep reinforcement learning with spatial and temporal awareness for active boundary control of buoyancy-driven convection
+  authors: G. M. Cavallazzi, M. Pérez Cuadrado, A. Pinelli
+  venue: International Journal of Heat and Fluid Flow
+  year: 2026
+  arxiv: "2606.06191"
+  code: https://github.com/gmcavallazzi/RBC-GRU_MARL
+  group: first
+  featured: true
+  summary: >-
+    RL policies that control convection through the wall temperature tend to come out
+    saturated or close to random, which no real heater could follow. Convolutional
+    policies with GRU memory, trained off-policy with a smoothness constraint, merged
+    the convection cells in Rayleigh–Bénard convection at Ra = 10⁴ and brought the
+    Nusselt number down to 1.83, 26% below the uncontrolled flow, within 350 episodes.
+    In double-diffusive convection the same setup found a travelling-wave actuation on
+    its own, raising heat transfer by 19.1% and cutting salinity variance by 21.0%.
+
+- id: es
+  sketch: es
+  short: Gradient-free refinement
+  hook: An evolution strategy carries a wall controller from a small box to a channel with 16 times the wall area.
+  stats:
+    - ["19.0 → 25.7%", "drag reduction after refinement; opposition control gets 22.5%"]
+  title: Gradient-free learning of a closed-loop wall controller for turbulent drag reduction
+  authors: G. M. Cavallazzi, M. Pérez Cuadrado, A. Pinelli
+  venue: Physics of Fluids
+  status: accepted
+  year: 2026
+  arxiv: "2607.12626"
+  group: first
+  featured: true
+  summary: >-
+    Wall controllers trained on a small channel box lose much of their drag reduction
+    on a larger domain. A short evolution-strategy refinement on a channel with 16 times
+    the wall area raised the drag reduction from 19.0% to 25.7%, above the 22.5% of
+    opposition control. The method scores whole episodes, so it needs no per-patch
+    credit assignment, and the candidates in a generation run in parallel.
+
+- id: offline
+  sketch: offline
+  short: Offline accuracy is not enough
+  hook: A wall-sensor estimator with 0.99 correlation offline that fails once it drives the controller, and how to stabilise it.
+  stats:
+    - ["0.99", "offline correlation; lost within a few viscous time units in the loop"]
+  title: "Offline accuracy is not enough: closed-loop instability and stabilisation of a wall-sensor neural estimator in opposition control"
+  authors: G. M. Cavallazzi, M. Pérez Cuadrado, A. Pinelli
+  venue: Flow, Turbulence and Combustion
+  status: under review
+  year: 2026
+  arxiv: "2606.30484"
+  group: first
+  featured: true
+  summary: >-
+    A recurrent network that estimates the near-wall velocity from wall shear stress
+    reached a correlation of 0.99 offline, then lost track of the flow within a few
+    viscous time units once it was driving opposition control. The controller pushes
+    the flow away from the data the network was trained on. Retraining the estimator on
+    its own closed-loop data, with spectrally consistent actuation, gave stable control
+    from wall measurements alone.
+
+- id: ftac2024
+  sketch: streaks
+  short: DRL and the wall cycle
+  hook: The first coupling of CaNS with deep RL, acting on the near-wall regeneration cycle.
+  title: Deep reinforcement learning for the management of the wall regeneration cycle in wall-bounded turbulent flows
+  authors: G. M. Cavallazzi, L. Guastoni, R. Vinuesa, A. Pinelli
+  venue: Flow, Turbulence and Combustion
+  year: 2024
+  doi: https://doi.org/10.1007/s10494-024-00609-4
+  arxiv: "2408.06783"
+  group: first
+  featured: true
+  summary: >-
+    The first version of the CaNS coupling, with Stable-Baselines3 talking to the solver
+    through MPI wrappers. The agent changes the wall boundary conditions to lower skin
+    friction or to keep the near-wall streaks straight.
+
+- id: rbf-sindy
+  title: "Manifold-adapted sparse RBF-SINDy: unbiased library construction and unsupervised discovery of dynamical states in turbulent wall flows"
+  authors: M. Pérez Cuadrado, G. M. Cavallazzi, A. Pinelli
+  venue: arXiv preprint
+  year: 2026
+  arxiv: "2603.08327"
+  group: coauthor
+
+- id: rbf-rom
+  title: Manifold-adapted radial basis functions for reduced-order modelling of chaotic flows
+  authors: M. Pérez Cuadrado, G. M. Cavallazzi, A. Pinelli
+  venue: arXiv preprint
+  year: 2026
+  arxiv: "2607.08571"
+  group: coauthor
+
+- id: wall-rom
+  title: A wall-based, interpretable reduced-order model for real-time estimation of near-wall turbulence
+  authors: M. Pérez Cuadrado, G. M. Cavallazzi, A. Nóvoa, A. Pinelli
+  venue: Flow, Turbulence and Combustion
+  year: 2026
+  group: coauthor

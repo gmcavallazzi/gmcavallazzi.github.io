@@ -1,0 +1,70 @@
+# Public repositories shown on /code/ (and the "featured" ones on the home page).
+# icons: names of files in _includes/icon/ (fortran, python, pytorch, nvidia, cplusplus)
+
+- group: Solvers
+  repos:
+    - name: torChannel
+      url: https://github.com/gmcavallazzi/torChannel
+      icons: [python, pytorch, nvidia]
+      spotlight: true
+      chart: torchannel_bench
+      chart_title: Channel DNS on one NVIDIA GB10, time per step
+      hook: DNS and LES of turbulent channel flow, written entirely in PyTorch.
+      tags: [DNS, LES with WALE and Vreman, "LES with custom closures, e.g. neural", RKPM immersed boundaries]
+      text: DNS and LES of channel flow in PyTorch on one GPU, with WALE, Vreman or custom subgrid models and RKPM immersed boundaries.
+    - name: SLchannel
+      url: https://github.com/gmcavallazzi/SLchannel
+      icons: [python, pytorch, nvidia]
+      featured: true
+      text: Semi-Lagrangian DNS of channel flow on the GPU. Advection along characteristics is unconditionally stable, so the time step is set by accuracy, and it runs 2.65× faster per simulated time unit than the Eulerian version on the same GPU.
+    - name: cuchannel
+      url: https://github.com/gmcavallazzi/cuchannel
+      icons: [python, nvidia]
+      featured: true
+      text: Velocity–vorticity channel DNS that stays on the GPU, with a fast mode and a low-memory mode that give bit-identical results.
+    - name: python_DNS
+      url: https://github.com/gmcavallazzi/python_DNS
+      icons: [python, pytorch, fortran]
+      text: A simplified PyTorch version of the CaNS solver for channel flow.
+    - name: DNS_Cylinder
+      url: https://github.com/gmcavallazzi/DNS_Cylinder
+      icons: [python]
+      text: Fractional-step solver for flow past a cylinder and vortex shedding, with Numba and drag and lift output.
+
+- group: Control and learning
+  repos:
+    - name: CaNS_GRU-MARL
+      url: https://github.com/gmcavallazzi/CaNS_GRU-MARL
+      icons: [fortran, python, pytorch, nvidia]
+      featured: true
+      text: CaNS coupled to multi-agent RL over MPI, all on the GPU. Code and trained policy for the reward-hacking paper.
+    - name: CaNS_opposition_wall_only
+      url: https://github.com/gmcavallazzi/CaNS_opposition_wall_only
+      icons: [fortran, python, pytorch, nvidia]
+      featured: true
+      text: A ConvGRU that infers the detection-plane velocity from wall shear and drives opposition control from wall sensing alone.
+    - name: RBC-GRU_MARL
+      url: https://github.com/gmcavallazzi/RBC-GRU_MARL
+      icons: [python, pytorch]
+      text: GPU solver and Gymnasium environments for Rayleigh–Bénard and double-diffusive convection, with single- and multi-agent training.
+    - name: WHNO
+      url: https://github.com/gmcavallazzi/WHNO
+      icons: [python, pytorch]
+      featured: true
+      text: Walsh–Hadamard neural operator, FNO baselines and the cross-validated ensemble.
+    - name: CaNS_DRL
+      url: https://github.com/gmcavallazzi/CaNS_DRL
+      icons: [fortran, nvidia]
+      text: A fork of CaNS for deep RL on the channel wall.
+
+- group: Tools and teaching
+  repos:
+    - name: contiguous_nvhpc_bug
+      url: https://github.com/gmcavallazzi/contiguous_nvhpc_bug
+      icons: [fortran, nvidia]
+      featured: true
+      text: Reproducer for an nvfortran bug that silently corrupted arrays passed to CONTIGUOUS arguments through wrappers. Confirmed by NVIDIA.
+    - name: heat_equation
+      url: https://github.com/gmcavallazzi/heat_equation
+      icons: []
+      text: Browser explorer for explicit and implicit schemes on the 1D and 2D heat equation, written for students.

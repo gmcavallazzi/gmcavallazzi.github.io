@@ -1,0 +1,17 @@
+---
+layout: vis
+vis: convection
+assets: /assets/convection/
+title: Convection control
+permalink: /convection/
+body_class: night
+math: true
+description: Flow visualisations of two-dimensional thermal convection steered by learned wall-temperature control.
+---
+{% assign rbc = site.data.papers | where: "id", "rbc" | first %}
+<section class="wrap page flow-head">
+  <h1>Convection control</h1>
+  <p class="lead">A two-dimensional layer of fluid between a hot bottom wall and a cold top wall. A network sets the temperature of segments of the bottom wall, keeping its mean fixed, to steer the convection.</p>
+  <p class="refs"><a href="https://arxiv.org/abs/{{ rbc.arxiv }}">{{ rbc.title }}</a></p>
+  <nav class="scroll toc">{% for s in site.data.convection.sections %}<a href="#{{ s.id }}">{{ s.title }}</a>{% endfor %}</nav>
+</section>

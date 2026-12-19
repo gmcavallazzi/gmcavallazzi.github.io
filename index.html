@@ -1,0 +1,95 @@
+---
+layout: default
+body_class: home
+---
+<section class="hero">
+  <div class="wrap hero-text">
+    <h1>Giorgio Maria<br>Cavallazzi</h1>
+    <div class="hero-side">
+      <ul class="cred">
+        <li><b>Scientist</b> at A*STAR IAIC, Singapore</li>
+        <li><b>PhD</b> at City St George's, University of London, UK</li>
+        <li><b>Erasmus</b> at Karlsruhe Institute of Technology, Germany</li>
+        <li><b>MSc and BSc</b> at Politecnico di Milano, Italy</li>
+      </ul>
+      <p class="int-h">Interests</p>
+      <ul class="interests">
+        <li>Turbulence</li>
+        <li>Flow control</li>
+        <li>Multi-agent reinforcement learning</li>
+        <li>Neural operators</li>
+        <li>Reduced-order models</li>
+        <li>HPC on GPUs</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="fly">
+    <video src="{{ '/assets/flow/video/flyover_es.mp4' | relative_url }}" poster="{{ '/assets/flow/poster/flyover_es.webp' | relative_url }}" autoplay muted loop playsinline aria-label="Camera flying low over a turbulent wall flow under learned control: vortices rise from a wall coloured red where it blows and blue where it sucks."></video>
+    <figcaption class="wrap">Vortices over the wall under the ES controller, which blows (red) and sucks (blue) through 64 × 64 patches. One instant at Re<sub>τ</sub> = 180; vortices coloured by height.</figcaption>
+  </figure>
+  <nav class="wrap gates" aria-label="Highlights">
+    <a href="{{ '/flow/' | relative_url }}">
+      <span class="gate-art"><img src="{{ '/assets/flow/stills/still_es.webp' | relative_url }}" alt="" loading="lazy"></span>
+      <span class="gate-label">DRL and flow control<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a href="{{ '/convection/' | relative_url }}">
+      <span class="gate-art"><img src="{{ '/assets/convection/poster/fingers_relief_controlled.webp' | relative_url }}" alt="" loading="lazy"></span>
+      <span class="gate-label">Convection control<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a href="{{ '/code/' | relative_url }}#torchannel">
+      <span class="gate-art sketch">{% include sketch/torchannel.svg %}</span>
+      <span class="gate-label"><code>torChannel</code><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </nav>
+</section>
+
+<section class="wrap sec" id="research">
+  <div class="sec-head"><h2>Research</h2></div>
+  {% include papers.html %}
+</section>
+
+<section class="band alt">
+  <div class="wrap sec">
+    <div class="sec-head"><h2>Code</h2><a href="{{ '/code/' | relative_url }}">All repositories</a></div>
+    {% include code_spot.html %}
+    <ul class="repos">
+      {% for g in site.data.code %}{% for r in g.repos %}{% if r.featured %}
+      <li>
+        <a href="{{ r.url }}">
+          <span class="icons">{% for i in r.icons %}{% capture ic %}icon/{{ i }}.svg{% endcapture %}{% include {{ ic }} %}{% endfor %}</span>
+          <b>{{ r.name }}</b>
+          <span>{{ r.text }}</span>
+        </a>
+      </li>
+      {% endif %}{% endfor %}{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="sec-head"><h2>Side projects</h2></div>
+  <ul class="shots">
+    {% for x in site.data.projects %}{% if x.image %}
+    <li>
+      <a href="{{ x.url }}">
+        <img src="{{ x.image | relative_url }}" width="1600" height="1000" alt="Screenshot of {{ x.name }}">
+        <h3>{{ x.name }}</h3>
+        <p>{{ x.text }}</p>
+      </a>
+    </li>
+    {% endif %}{% endfor %}
+  </ul>
+</section>
+
+<section class="wrap sec writing">
+  <div class="sec-head"><h2>Writing</h2>{% if site.posts.size > 0 %}<a href="{{ '/writing/' | relative_url }}">All posts</a>{% endif %}</div>
+  {% if site.posts.size > 0 %}
+  <ul class="posts">
+    {% for post in site.posts limit:3 %}
+    <li><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing published yet.</p>
+  {% endif %}
+</section>

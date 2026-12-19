@@ -1,0 +1,43 @@
+---
+layout: default
+title: Code
+permalink: /code/
+description: Solvers, research code and side projects by Giorgio Maria Cavallazzi.
+---
+<section class="wrap page">
+  <h1>Code</h1>
+  <p class="lead">Public repositories. Everything is on <a href="{{ site.links.github }}">GitHub</a>.</p>
+  {% include code_spot.html %}
+</section>
+
+{% for g in site.data.code %}
+<section class="wrap">
+  <h2 class="sub">{{ g.group }}</h2>
+  <ul class="repos">
+    {% for r in g.repos %}{% if r.spotlight %}{% continue %}{% endif %}
+    <li>
+      <a href="{{ r.url }}">
+        <span class="icons">{% for i in r.icons %}{% capture ic %}icon/{{ i }}.svg{% endcapture %}{% include {{ ic }} %}{% endfor %}</span>
+        <b>{{ r.name }}</b>
+        <span>{{ r.text }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+<section class="wrap">
+  <h2 class="sub">Side projects</h2>
+  <ul class="shots">
+    {% for x in site.data.projects %}
+    <li>
+      <a href="{{ x.url | default: x.repo }}">
+        {% if x.image %}<img src="{{ x.image | relative_url }}" width="1600" height="1000" alt="Screenshot of {{ x.name }}">{% endif %}
+        <h3>{{ x.name }}</h3>
+        <p>{{ x.text }}</p>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

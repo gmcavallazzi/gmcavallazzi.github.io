@@ -1,0 +1,15 @@
+{% assign p = include.paper %}
+<li class="paper" id="{{ p.id }}">
+  <p class="yr">{{ p.year }}</p>
+  <div>
+    <h3>{{ p.title }}</h3>
+    <p class="meta">{{ p.authors }} · <em>{{ p.venue }}</em>{% if p.ref %} {{ p.ref }}{% endif %}{% if p.status %}, {{ p.status }}{% endif %}</p>
+    {% if p.hook %}<p class="hook">{{ p.hook }}</p>{% endif %}
+    <div class="refs">
+      {% if p.doi %}<a href="{{ p.doi }}">Journal</a>{% endif %}
+      {% if p.arxiv %}<a href="https://arxiv.org/abs/{{ p.arxiv }}">arXiv</a>{% endif %}
+      {% if p.code %}<a href="{{ p.code }}">Code</a>{% endif %}
+      {% if p.summary %}<details><summary>Summary</summary><p>{{ p.summary }}</p>{% if p.extra %}<p>{{ p.extra }}</p>{% endif %}</details>{% endif %}
+    </div>
+  </div>
+</li>

@@ -1,0 +1,20 @@
+# Side projects. Those with an image appear as large tiles on the home page.
+- name: Singapore rent and MRT map
+  url: https://gmcavallazzi.github.io/singapore-condo-rents/
+  repo: https://github.com/gmcavallazzi/singapore-condo-rents
+  image: /assets/img/proj-rent-map.webp
+  text: Commute time from every MRT station next to what condos nearby rent for, from URA's signed leases.
+
+- name: Korean batchim explorer
+  url: https://gmcavallazzi.github.io/batchim_explorer/
+  repo: https://github.com/gmcavallazzi/batchim_explorer
+  image: /assets/img/proj-batchim.webp
+  text: Type a Korean word and see how it's pronounced, which sound-change rules apply, and hear it read aloud.
+
+- name: Korean lessons app
+  repo: https://github.com/gmcavallazzi/custom_korean
+  text: A desktop app for working through Korean lessons, with exercises and saved progress.
+
+- name: Fixed-gear calculator
+  repo: https://github.com/gmcavallazzi/fixedgeareval
+  text: A MATLAB function that plots speed against cadence, skid patches and gear ratios for a fixed-gear bike.

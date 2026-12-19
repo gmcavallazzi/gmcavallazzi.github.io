@@ -1,0 +1,64 @@
+# The /convection/ page. Files live in assets/convection/. Same fields as _data/flow.yml.
+# Captions follow website_assets_convection/CAPTIONS.txt.
+
+note: >-
+  Lengths are in units of the half height $H$ of the layer and time in free-fall units $H/U_f$, with
+  $U_f = \sqrt{g\beta\Delta T H}$. One second of video is 12 time units for Rayleigh–Bénard and 11.25 for the
+  salt fingers. Each clip shows the run from its start, so it fades in and out instead of looping smoothly.
+  Videos in one figure start together and stay in step. Shaded 3D surfaces can look lighter or darker than
+  their colour bar; the bars are exact for the flat views.
+
+sections:
+  - id: rbc
+    title: Fewer, larger rolls
+    text: >-
+      Rayleigh–Bénard convection at $Ra = 10^4$, $Pr = 0.71$. The bottom wall is split into 10 segments whose
+      temperature the controller shifts by up to $\pm 0.75$, keeping the mean, every 1.5 time units. The aim is
+      to lower $Nu$. One network for the whole wall gets −12.5%. One copy per segment gets −25.5%, by merging
+      the four rolls into fewer, larger ones.
+    figures:
+      - videos: [rbc_temperature_no_control, rbc_temperature_single_agent, rbc_temperature_multi_agent]
+        labels: ["No control, $Nu = 2.48$", "Single agent, $Nu = 2.17$", "Multi-agent, $Nu = 1.85$"]
+        axes: rbc_temperature
+        kind: frame
+        frame: [4.912, 1.736, 93.567]
+        ratio: 2.96875
+        stack: true
+        fit: true
+        caption: >-
+          Colour is $T$, from the cold top wall ($T = 1$) to the hot bottom wall ($T = 2$); the driven wall can
+          leave that range. White lines are streamlines: the closed loops are the rolls.
+        bars: [rbc_temperature]
+
+  - id: fingers
+    title: Salt fingers
+    text: >-
+      Double-diffusive convection at $Ra = 7 \times 10^6$, $Pr = 7$, $Le = 100$: salty fluid above fresh. Heat
+      diffuses 100 times faster than salt, so thin plumes grow at the interface and overturn the layer. Here the
+      aim is the opposite: raise $Nu$, with 8 segments and up to $\pm 0.5$. $Nu$ goes from 10.44 to 12.44
+      (+19.1%) and the variance of $S$ drops by 21%.
+    figures:
+      - videos: [fingers_relief_no_control, fingers_relief_controlled]
+        labels: [No control, Controlled]
+        axes: fingers_relief
+        kind: layer
+        ratio: 1.27378
+        caption: >-
+          Height and colour are both $S$: the salty layer is the plateau, the fresh layer the plain, and the
+          fingers are the ridges and valleys between them. The periodic box is drawn three times side by side:
+          one finger pattern, not three.
+        bars: [fingers_salinity]
+
+  - id: wave
+    title: A travelling wave
+    text: >-
+      What the controller does. Standing up: $S$ in the controlled box. On the floor: the history of
+      $T_w - T_H$, with $x$ across and past time towards the viewer, 24 time units long. The oblique ridges are
+      a wave of hot and cold segments that moves by about one segment per action.
+    figures:
+      - videos: [fingers_wave_controlled]
+        axes: fingers_wave
+        kind: layer
+        ratio: 0.986
+        narrow: true
+        bars: [fingers_salinity, fingers_wall_temperature]
