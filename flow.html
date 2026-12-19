@@ -15,6 +15,7 @@ description: Flow visualisations of turbulent channel flow under learned wall co
   <h1>Inside a controlled channel</h1>
   <p class="lead">Turbulent half-channel flow at $Re_\tau = 180$. The wall is split into 64 × 64 patches that blow or suck, each driven by a copy of the same small network reading the flow just above it. In the run shown here drag drops by 26.5%.</p>
   <p class="refs"><a href="https://arxiv.org/abs/{{ es.arxiv }}">{{ es.short }}</a><a href="https://arxiv.org/abs/{{ rh.arxiv }}">{{ rh.short }}</a></p>
+  {% include solver.html %}
   <figure class="fig loop" data-sync>
     <div class="vids">{% include vbox.html base=base name="control_loop" ratio=1.7778 %}</div>
     <div class="figfoot">

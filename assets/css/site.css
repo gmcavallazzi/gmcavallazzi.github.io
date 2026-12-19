@@ -272,6 +272,10 @@ body:not(.home) main { padding-top: 60px; }
 .night .top nav a { color: var(--mute); }
 .flow-head .lead { max-width: 40em; }
 .flow-head .refs { margin-top: 18px; }
+.solver { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 15px; color: rgba(255,255,255,.65); }
+.solver a { display: inline-flex; border-radius: 4px; transition: opacity .2s; }
+.solver a:hover { opacity: .8; }
+.solver img { height: 36px; width: auto; }
 .toc { display: flex; gap: 8px; margin-top: 28px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
 .toc a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--alt); color: var(--ink); text-decoration: none; font-size: 14px; }
 .toc a:hover { background: #1a2030; }
