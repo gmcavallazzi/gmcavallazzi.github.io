@@ -75,17 +75,30 @@ body:not(.home) main { padding-top: 60px; }
 .hero-text { position: relative; z-index: 1; padding-top: clamp(96px, 12vw, 150px); }
 .hero h1 { font-size: clamp(46px, 7vw, 104px); line-height: .95; letter-spacing: -0.02em; }
 .hero-side { margin-top: 28px; }
-.cred { list-style: none; margin: 0 0 22px; padding: 0; font-size: 17px; line-height: 1.55; color: rgba(255,255,255,.75); }
-.cred b { color: #fff; font-weight: 500; }
-.int-h { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.45); }
-.interests { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 2px 32px; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.75); }
-@media (min-width: 560px) { .interests { grid-template-columns: repeat(2, max-content); } }
+/* Career path: a rail with one dot per step, the current one lit */
+.path { list-style: none; margin: 0 0 26px; padding: 0; position: relative; }
+.path::before { content: ""; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 1px; background: linear-gradient(rgba(240,138,114,.8), rgba(255,255,255,.12)); }
+.path li { position: relative; display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; padding: 7px 0 7px 26px; }
+.path li::before { content: ""; position: absolute; left: 0; top: 14px; width: 9px; height: 9px; border-radius: 50%; background: #07090d; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
+.path li.now::before { background: #f08a72; box-shadow: 0 0 0 4px rgba(240,138,114,.18), 0 0 14px rgba(240,138,114,.7); }
+.path .yr { font: 500 13px var(--sans); font-variant-numeric: tabular-nums; color: rgba(255,255,255,.5); }
+.path .what { font-size: 16px; line-height: 1.4; color: rgba(255,255,255,.72); }
+.path .what b { color: #fff; font-weight: 600; margin-right: .35em; }
+.path li.now .what b { color: #f08a72; }
+.path small { display: block; margin-top: 2px; font-size: 13px; color: rgba(255,255,255,.5); }
+.path .cc { font: 600 10.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; padding: 2px 6px; border-radius: 5px; color: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.path small .cc { margin-left: 4px; padding: 1px 5px; }
+.interests { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.interests li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 10px; border-radius: 999px; font-size: 14px; color: rgba(255,255,255,.88); background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.interests svg { width: 17px; height: 17px; flex: none; fill: none; stroke: #7fb8e0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.interests li:nth-child(even) svg { stroke: #f08a72; }
 @media (min-width: 900px) {
   .hero-text { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: end; }
   .hero h1 { font-size: clamp(56px, 6.4vw, 96px); }
   .hero-side { margin-top: 0; padding-bottom: 6px; }
 }
 .fly { margin: clamp(-170px, -11vw, -40px) 0 0; position: relative; }
+@media (min-width: 900px) { .fly { margin-top: clamp(-60px, -4vw, -30px); } }
 .fly video { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; max-height: 86vh; background: var(--night); }
 .fly figcaption { padding-block: 14px 22px; font-size: 13px; color: rgba(255,255,255,.55); }
 .fly figcaption a { color: #fff; }
