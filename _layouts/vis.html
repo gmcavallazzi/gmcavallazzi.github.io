@@ -54,18 +54,26 @@ layout: default
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const figs = [...document.querySelectorAll('[data-sync]')];
-  const load = v => { if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; } };
+  const load = v => { if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; v.load(); } };
   const vids = f => [...f.querySelectorAll('video')];
   const start = f => {
     const vs = vids(f); vs.forEach(load);
-    Promise.all(vs.map(v => v.readyState >= 3 ? 0 : new Promise(r => v.addEventListener('canplay', r, { once: true }))))
+    const ready = Promise.all(vs.map(v => v.readyState >= 3 ? 0 : new Promise(r => v.addEventListener('canplay', r, { once: true }))));
+    Promise.race([ready, new Promise(r => setTimeout(r, 4000))])
       .then(() => { if (f.dataset.paused) return; const first = !f.dataset.started; f.dataset.started = '1'; vs.forEach(v => { if (first) v.currentTime = 0; v.play().catch(() => {}); }); });
   };
   const stop = f => vids(f).forEach(v => v.pause());
-  // keep pairs in step: the first video leads
+  // keep the videos of a figure in step: the first one leads. Small drift is taken up by
+  // nudging the playback rate; only a large one (a loop wrap, a stall) is fixed by a seek.
   figs.forEach(f => {
     const [a, ...rest] = vids(f);
-    if (rest.length) a.addEventListener('timeupdate', () => rest.forEach(b => { if (Math.abs(b.currentTime - a.currentTime) > 0.08) b.currentTime = a.currentTime; }));
+    if (rest.length) a.addEventListener('timeupdate', () => rest.forEach(b => {
+      if (b.paused || b.seeking || a.seeking) return;
+      const d = a.currentTime - b.currentTime;
+      if (Math.abs(d) > 0.5) { b.currentTime = a.currentTime; b.playbackRate = 1; }
+      else if (Math.abs(d) > 0.04) b.playbackRate = d > 0 ? 1.08 : 0.92;
+      else b.playbackRate = 1;
+    }));
     const btn = f.querySelector('.pp');
     if (reduce) { f.dataset.paused = '1'; btn.textContent = 'Play'; btn.setAttribute('aria-pressed', 'true'); }
     btn.addEventListener('click', () => {
