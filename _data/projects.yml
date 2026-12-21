@@ -1,4 +1,10 @@
 # Side projects. Those with an image appear as large tiles on the home page.
+- name: Borgomanero at dusk
+  url: https://gmcavallazzi.github.io/borgomanero/
+  repo: https://github.com/gmcavallazzi/borgomanero
+  image: /assets/img/proj-borgomanero.webp
+  text: A 3D model of Borgomanero, in Piedmont, you can walk around, built from real streets and surveyed building heights, from afternoon to night.
+
 - name: Singapore rent and MRT map
   url: https://gmcavallazzi.github.io/singapore-condo-rents/
   repo: https://github.com/gmcavallazzi/singapore-condo-rents
