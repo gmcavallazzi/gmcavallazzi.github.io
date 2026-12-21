@@ -4,8 +4,10 @@
 note: >-
   Lengths are in units of the half height $H$ of the layer and time in free-fall units $H/U_f$, with
   $U_f = \sqrt{g\beta\Delta T H}$. One second of video is 12 time units for Rayleigh–Bénard and 11.25 for the
-  salt fingers. Each clip shows the run from its start, so it fades in and out instead of looping smoothly.
-  Videos in one figure start together and stay in step. Shaded 3D surfaces can look lighter or darker than
+  controlled salt fingers. The two runs that open the salt-finger part play at different speeds, 36 time units per second
+  together, so that they show the same time in free-fall units; one round covers 0 to 396. Each clip shows the
+  run from its start, so it fades in and out instead of looping smoothly. Videos in one figure start together
+  and stay in step. Shaded 3D surfaces can look lighter or darker than
   their colour bar; the bars are exact for the flat views.
 
 sections:
@@ -33,10 +35,33 @@ sections:
   - id: fingers
     title: Salt fingers
     text: >-
-      Double-diffusive convection at $Ra = 7 \times 10^6$, $Pr = 7$, $Le = 100$: salty fluid above fresh. Heat
-      diffuses 100 times faster than salt, so thin plumes grow at the interface and overturn the layer. Here the
-      aim is the opposite: raise $Nu$, with 8 segments and up to $\pm 0.5$. $Nu$ goes from 10.44 to 12.44
-      (+19.1%) and the variance of $S$ drops by 21%.
+      Double-diffusive convection, with no control: warm salty water above cold fresh water, at rest, with a 1%
+      random disturbance at the interface. Heat diffuses 100 times faster than salt ($Pr = 7$, $Le = 100$,
+      $N_\rho = 0.167$), so a parcel pushed across the interface takes the temperature of its new surroundings
+      but keeps its salt, and thin fingers grow and mix the layer. The box is 2 wide and 2 high, periodic in $x$,
+      and neither heat nor salt crosses the walls. After 390 time units the variance of $S$ has dropped by about
+      84% at $Ra = 7 \times 10^6$ and by about 42% at $Ra = 10^8$.
+    figures:
+      - videos: [fingers_insulated_no_control, fingers_insulated_ra1e8]
+        labels: [Ra = 7 million, Ra = 100 million]
+        axes: fingers_salinity
+        kind: frame
+        frame: [6.656, 0.820, 91.284]
+        ratio: 1.03443
+        speed: 1.33333
+        rates: [1, 0.5625]
+        caption: >-
+          Salt fingers at two Rayleigh numbers, 7 million (left) and 100 million (right), shown at the same time
+          in free-fall units. Warm salty water lies above cold fresh water. At the higher Rayleigh number the
+          fingers are thinner and more numerous, and the salt takes longer to mix.
+        bars: [fingers_salinity]
+
+  - id: fingers-control
+    title: Mixing faster
+    text: >-
+      Back at $Ra = 7 \times 10^6$, in a different setting: a periodic box whose walls are held at fixed
+      temperatures, with the bottom one driven. The aim is the opposite of the Rayleigh–Bénard case: raise $Nu$,
+      with 8 segments and up to $\pm 0.5$. $Nu$ goes from 10.44 to 12.44 (+19.1%) and the variance of $S$ drops by 21%.
     figures:
       - videos: [fingers_relief_no_control, fingers_relief_controlled]
         labels: [No control, Controlled]
@@ -45,8 +70,8 @@ sections:
         ratio: 1.27378
         caption: >-
           Height and colour are both $S$: the salty layer is the plateau, the fresh layer the plain, and the
-          fingers are the ridges and valleys between them. The periodic box is drawn three times side by side:
-          one finger pattern, not three.
+          fingers are the ridges and valleys between them. In these runs the periodic box is drawn three times
+          side by side: one finger pattern, not three.
         bars: [fingers_salinity]
 
   - id: wave
