@@ -2,9 +2,9 @@
 <div class="vbox {{ include.kind | default: 'plain' }}" style="aspect-ratio: {{ include.ratio }}">
   {% if include.kind == 'frame' %}
   <img class="ax" src="{{ base }}axes/{{ include.axes }}_dark.svg" alt="">
-  <video data-src="{{ base }}video/{{ include.name }}.mp4" poster="{{ base }}poster/{{ include.name }}.webp" muted loop playsinline preload="none" {% assign fr = include.frame | split: ',' %}style="left: {{ fr[0] }}%; top: {{ fr[1] }}%; width: {{ fr[2] }}%"></video>
+  <video data-src="{{ base }}video/{{ include.name }}.mp4" poster="{{ base }}poster/{{ include.name }}.webp" muted{% unless include.rate %} loop{% endunless %} playsinline preload="none"{% if include.rate %} data-rate="{{ include.rate }}"{% endif %} {% assign fr = include.frame | split: ',' %}style="left: {{ fr[0] }}%; top: {{ fr[1] }}%; width: {{ fr[2] }}%"></video>
   {% else %}
-  <video data-src="{{ base }}video/{{ include.name }}.mp4" poster="{{ base }}poster/{{ include.name }}.webp" muted loop playsinline preload="none"></video>
+  <video data-src="{{ base }}video/{{ include.name }}.mp4" poster="{{ base }}poster/{{ include.name }}.webp" muted{% unless include.rate %} loop{% endunless %} playsinline preload="none"{% if include.rate %} data-rate="{{ include.rate }}"{% endif %}></video>
   {% if include.axes %}<img class="ax" src="{{ base }}axes/{{ include.axes }}_dark.svg" alt="">{% endif %}
   {% endif %}
   {% if include.label %}<span class="vlabel">{{ include.label }}</span>{% endif %}

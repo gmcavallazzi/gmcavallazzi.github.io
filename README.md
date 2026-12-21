@@ -41,6 +41,7 @@ The method diagram goes to `assets/opposition/stills/training_and_deployment.web
 Re-encode the videos with a keyframe every second (`-g 24`), or the in-step playback stalls in Safari.
 (posters at 6 s, because those clips fade in from black).
 Two videos in one figure (`names:` with two entries) start together and stay in step.
+A figure with `speed:` and `rates:` plays its videos at different rates (speed times rate) so they show the same simulation time; they do not loop on their own but restart together when the first ends.
 
 ## Writing a post
 
