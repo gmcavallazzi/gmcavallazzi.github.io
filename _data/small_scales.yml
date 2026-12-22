@@ -1,0 +1,45 @@
+# "Small scales" section of /gallery/. Files in assets/small_scales/.
+# Same fields as torchannel_gallery.yml, plus:
+#   frame: the axes file is larger than the picture, which sits in a hole: [left, top, width] in %.
+#          ratio is then that of the axes file.
+#   wide:  drawn across the page, above the grid.
+# These pictures were not computed with torChannel: do not say so on the page.
+
+- name: channel_dissipation_side
+  title: "Dissipation across the channel"
+  wide: true
+  ratio: 2.89019
+  frame: [5.17, 2.79, 93.429]
+  text: "$\\varepsilon^+$ on a vertical plane, from one wall to the other, with the flow from left to right. The loss of energy is strongest at the walls. In the middle, quiet regions sit next to active ones."
+  how: "Vertical plane at mid span. Dissipation rate in wall units, logarithmic scale, mean flow included. Values above the end of the bar, next to the walls, keep its last colour."
+  bars: [dissipation_side]
+
+- name: channel_qr
+  title: "The teardrop of turbulence"
+  ratio: 1
+  text: "Joint probability of $Q$ and $R$, the second and third invariants of the velocity gradient tensor $\\mathsf A$, which sum up the local pattern of motion. The points always fall into the same teardrop. The round top left holds vortices being stretched, the sharp tail at the lower right fluid flattened into sheets."
+  how: "$Q = -\\mathrm{tr}(\\mathsf A^2)/2$ and $R = -\\det \\mathsf A$, scaled with $Q_w$, a quarter of the mean squared vorticity at the same height. 84 million points above $z^+ = 100$, both halves of the channel. Contours every half decade; the edge is at $10^{-3}$. Dashed: zero discriminant, $\\tfrac{27}{4}R^2 + Q^3 = 0$. Smoothed where points are few, so small wiggles at the edge mean nothing."
+  bars: [pdf_qr]
+
+- name: channel_energy_flux
+  title: "Energy moving between scales"
+  ratio: 1.93682
+  frame: [5.173, 1.914, 93.443]
+  text: "Flux $\\Pi$ across a filter 100 wall units wide, at $z^+ = 202$. Red marks places where energy goes to the small scales, blue where it comes back to the larger ones. Here it comes back over about a quarter of the area, though on average it goes to the small scales. Models of the small scales have to account for this."
+  how: "$\\Pi = -\\tau_{ij}S_{ij}$ across a Gaussian filter in $x$ and $y$, 100 wall units wide, over its rms. Plane parallel to the wall at $z^+ = 202$. The colour scale is not linear, so that weak values can be seen."
+  bars: [energy_flux]
+
+- name: channel_vorticity_alignment
+  title: "Which way vortices point"
+  ratio: 1
+  text: "Direction of the vorticity relative to the local strain: $e_1$ is the strongest stretching, $e_3$ the strongest compression, $e_2$ the direction in between. One would expect vortices to line up with $e_1$. They prefer $e_2$, the bright cap on top."
+  how: "Probability of the direction of the vorticity in the frame of the strain eigenvectors, over that of a random direction. 10 million points above $z^+ = 100$. About 4 along $e_2$, 1.2 along $e_1$ and 0.3 along $e_3$. The sphere is lightly shaded."
+  bars: [vorticity_alignment]
+
+- name: channel_dissipation
+  title: "Where turbulence dies"
+  ratio: 1.93682
+  frame: [5.173, 1.914, 93.443]
+  text: "$\\varepsilon/\\langle\\varepsilon\\rangle$ at $z^+ = 202$. Turbulent energy ends as heat, and it does so in thin, folded sheets. Bright places lose energy hundreds of times faster than the darkest ones."
+  how: "Plane parallel to the wall at $z^+ = 202$. Dissipation rate over its mean on the plane, logarithmic scale."
+  bars: [dissipation]
