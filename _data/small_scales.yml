@@ -3,7 +3,7 @@
 #   frame: the axes file is larger than the picture, which sits in a hole: [left, top, width] in %.
 #          ratio is then that of the axes file.
 #   wide:  drawn across the page, above the grid.
-# These pictures were not computed with torChannel: do not say so on the page.
+# All computed with torChannel.
 
 - name: channel_dissipation_side
   title: "Dissipation across the channel"
