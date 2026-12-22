@@ -3,6 +3,7 @@
   <button class="shot" type="button" aria-label="Enlarge: {{ s.title }}">
     <span class="shot-frame" style="--r: {{ s.ratio }}; aspect-ratio: {{ s.ratio }}"><img class="still" src="{{ base }}stills/{{ s.name }}.webp" data-full="{{ base }}stills/{{ s.name }}_full.webp" alt="{{ s.title }}" loading="lazy"{% if s.frame %} style="inset: {{ s.frame[1] }}% auto auto {{ s.frame[0] }}%; width: {{ s.frame[2] }}%; height: auto"{% endif %}><img class="ax" src="{{ base }}axes/{{ s.name }}_dark.svg" alt="" loading="lazy"></span>
   </button>
+  <div class="bars">{% for b in s.bars %}<img src="{{ base }}colorbars/{{ b }}_dark.svg" alt="Colour bar {{ b | replace: '_', ' ' }}">{% endfor %}</div>
   <figcaption><b>{{ s.title }}</b> {{ s.text }}</figcaption>
   <div class="gal-more" hidden>
     <h3>{{ s.title }}</h3>
