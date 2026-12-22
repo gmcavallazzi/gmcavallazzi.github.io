@@ -1,0 +1,22 @@
+# After GitHub Pages publishes, tell Bing and the other IndexNow engines which pages exist.
+name: IndexNow
+on:
+  page_build:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit the sitemap's URLs
+        env:
+          HOST: gmcavallazzi.github.io
+          KEY: 1b18c6b35cf04741e6451cc3ef447004
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 5 --retry-all-errors "https://$HOST/sitemap.xml" \
+            | grep -oP '(?<=<loc>)[^<]+' \
+            | jq -Rn --arg h "$HOST" --arg k "$KEY" '{host: $h, key: $k, urlList: [inputs]}' > body.json
+          cat body.json
+          curl -sS --fail-with-body -H 'Content-Type: application/json; charset=utf-8' -d @body.json https://api.indexnow.org/indexnow

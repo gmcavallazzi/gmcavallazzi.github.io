@@ -1,7 +1,7 @@
 {% for g in site.data.code %}{% for r in g.repos %}{% if r.spotlight %}
 <article class="cspot" id="{{ r.name | downcase }}">
   <div class="cspot-text">
-    <span class="icons">{% for i in r.icons %}{% capture ic %}icon/{{ i }}.svg{% endcapture %}{% include {{ ic }} %}{% endfor %}</span>
+    <span class="icons">{% for i in r.icons %}{% include ico.html name=i %}{% endfor %}</span>
     <h3><a href="{{ r.url }}">{{ r.name }}</a></h3>
     <p class="hook">{{ r.hook }}</p>
     <ul class="tags">{% for t in r.tags %}<li>{{ t }}</li>{% endfor %}</ul>

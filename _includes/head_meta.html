@@ -1,0 +1,74 @@
+{% assign desc = page.description | default: site.description | strip_html | strip %}
+{% assign canon = page.url | absolute_url %}
+{% if page.seo_title %}{% assign full_title = page.seo_title %}{% elsif page.title %}{% capture full_title %}{{ page.title }} · {{ site.title }}{% endcapture %}{% else %}{% assign full_title = site.title %}{% endif %}
+{% assign img = page.image | default: '/assets/flow/poster/flyover_es.webp' | absolute_url %}
+<title>{{ full_title | escape }}</title>
+<meta name="description" content="{{ desc | escape }}">
+<meta name="author" content="{{ site.author | escape }}">
+{% if site.google_site_verification != "" %}<meta name="google-site-verification" content="{{ site.google_site_verification }}">{% endif %}
+{% if site.bing_site_verification != "" %}<meta name="msvalidate.01" content="{{ site.bing_site_verification }}">{% endif %}
+<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:title" content="{{ page.title | default: full_title | escape }}">
+<meta property="og:description" content="{{ desc | escape }}">
+<meta property="og:url" content="{{ canon }}">
+<meta property="og:image" content="{{ img }}">
+<meta name="twitter:card" content="summary_large_image">
+{% unless page.url == '/404.html' %}<link rel="canonical" href="{{ canon }}">{% endunless %}
+{% assign me = '/#me' | absolute_url %}
+{% if page.url == '/' or page.url == '/about/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": {{ '/#site' | absolute_url | jsonify }},
+      "url": {{ '/' | absolute_url | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "publisher": { "@id": {{ me | jsonify }} }
+    },
+    {
+      "@type": "ProfilePage",
+      "url": {{ canon | jsonify }},
+      "name": {{ full_title | jsonify }},
+      "isPartOf": { "@id": {{ '/#site' | absolute_url | jsonify }} },
+      "mainEntity": {
+        "@type": "Person",
+        "@id": {{ me | jsonify }},
+        "name": {{ site.author | jsonify }},
+        "alternateName": ["G. M. Cavallazzi", "Giorgio Cavallazzi", "gmcavallazzi"],
+        "url": {{ '/' | absolute_url | jsonify }},
+        "jobTitle": "Scientist",
+        "worksFor": { "@type": "Organization", "name": "A*STAR Institute of Advanced Intelligence and Computing (IAIC)" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "City St George's, University of London" },
+          { "@type": "CollegeOrUniversity", "name": "Politecnico di Milano" }
+        ],
+        "knowsAbout": ["Computational fluid dynamics", "Turbulence", "Flow control", "Drag reduction", "Multi-agent reinforcement learning", "Neural operators", "Reduced-order models", "High-performance computing on GPUs"],
+        "sameAs": [{{ site.links.scholar | jsonify }}, {{ site.links.orcid | jsonify }}, {{ site.links.github | jsonify }}, {{ site.links.linkedin | jsonify }}]
+      }
+    }
+  ]
+}
+</script>
+{% elsif page.url == '/research/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {% for p in site.data.papers %}{% if p.arxiv %}{% capture ax %}https://arxiv.org/abs/{{ p.arxiv }}{% endcapture %}{% else %}{% assign ax = nil %}{% endif %}
+    {
+      "@type": "ScholarlyArticle",
+      "@id": {{ p.id | prepend: '/research/#' | absolute_url | jsonify }},
+      "headline": {{ p.title | jsonify }},
+      "url": {{ p.doi | default: ax | jsonify }},
+      {% if p.doi and ax %}"sameAs": {{ ax | jsonify }},{% endif %}
+      "datePublished": "{{ p.year }}",
+      {% unless p.status or p.venue == 'arXiv preprint' %}"isPartOf": { "@type": "Periodical", "name": {{ p.venue | jsonify }} },{% endunless %}
+      "author": [{% assign names = p.authors | split: ', ' %}{% for n in names %}{ "@type": "Person", {% if n == 'G. M. Cavallazzi' %}"@id": {{ me | jsonify }}, "name": {{ site.author | jsonify }}{% else %}"name": {{ n | jsonify }}{% endif %} }{% unless forloop.last %}, {% endunless %}{% endfor %}]
+    }{% unless forloop.last %},{% endunless %}{% endfor %}
+  ]
+}
+</script>
+{% endif %}

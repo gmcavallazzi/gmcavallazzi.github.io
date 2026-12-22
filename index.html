@@ -1,5 +1,8 @@
 ---
 layout: default
+seo_title: Giorgio Maria Cavallazzi · CFD, turbulence control and reinforcement learning
+description: Giorgio Maria Cavallazzi is a scientist at A*STAR IAIC in Singapore. Papers, code and flow visualisations on turbulence control, multi-agent reinforcement learning, neural operators and GPU solvers.
+image: /assets/flow/poster/flyover_es.webp
 body_class: home
 ---
 <section class="hero">
@@ -47,7 +50,7 @@ body_class: home
 </section>
 
 <section class="wrap sec" id="papers">
-  <div class="sec-head"><h2>Research</h2></div>
+  <div class="sec-head"><h2>Research</h2><a href="{{ '/research/' | relative_url }}">Talks and collaborations</a></div>
   {% include papers.html %}
 </section>
 
@@ -59,7 +62,7 @@ body_class: home
       {% for g in site.data.code %}{% for r in g.repos %}{% if r.featured %}
       <li>
         <a href="{{ r.url }}">
-          <span class="icons">{% for i in r.icons %}{% capture ic %}icon/{{ i }}.svg{% endcapture %}{% include {{ ic }} %}{% endfor %}</span>
+          <span class="icons">{% for i in r.icons %}{% include ico.html name=i %}{% endfor %}</span>
           <b>{{ r.name }}</b>
           <span>{{ r.text }}</span>
         </a>
