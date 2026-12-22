@@ -19,11 +19,11 @@ button i{width:12px;height:12px;border-radius:50%}button span{color:#9aa1ae;font
 <h1>The drop and the flow</h1><p>Move over the drop to see where in the flow those values live. Move over the flow to find a point in the drop.</p>
 <div class="fig"><canvas id="drop" width="720" height="720" aria-label="Joint distribution of Q and R, shaped like a drop"></canvas><canvas id="flow" width="1400" height="700" aria-label="Slice of the flow parallel to the wall, coloured by local topology"></canvas></div>
 <p id="say" aria-live="polite"></p><ul id="keys"></ul>
-<small>Turbulent channel flow at Re<sub>τ</sub> ≈ 900, one instant. The slice is parallel to the wall at z⁺ = 202, 2835 × 1417 wall units, flow from left to right; brighter where the velocity gradients are stronger. The drop collects all points above z⁺ = 100. Q and R are the invariants of the velocity gradient tensor, scaled with the mean enstrophy.</small>
+<small>Turbulent channel flow at Re<sub>τ</sub> ≈ 900, one instant. The slice is parallel to the wall at z⁺ = 202, 2835 × 1417 wall units, flow from left to right; brighter where |∇<b>u</b>| is larger. The drop collects all points with z⁺ &gt; 100. Q = −tr(A²)/2 and R = −det A, with A = ∇<b>u</b>, scaled with Q<sub>w</sub> = ⟨|<b>ω</b>|²⟩/4; D = 27R²/4 + Q³, and D = 0 is the dashed line.</small>
 </main><script>
 {
 const F=6.4,RAD=.6,W=1400,H=700,N=720,BG=[7,9,13],C=[[240,112,90],[247,197,102],[143,208,245],[59,120,201]];
-const names=['Stable focus','Unstable focus','Stable node','Unstable node'],what=['vortex, stretched','vortex, compressed','strain, tube-like','strain, sheet-like'];
+const names=['Stable focus','Unstable focus','Stable node','Unstable node'],what=['D > 0, R < 0: vortex, stretched','D > 0, R > 0: vortex, compressed','D < 0, R < 0: strain, tube-like','D < 0, R > 0: strain, sheet-like'];
 const $=i=>document.getElementById(i),dc=$('drop').getContext('2d'),fc=$('flow').getContext('2d'),say=$('say');
 const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src='data:image/png;base64,'+s});
 const px=v=>(v+F)/(2*F)*N,py=v=>(F-v)/(2*F)*N,topo=(q,r)=>(6.75*r*r+q*q*q>0?0:2)+(r>0?1:0);

@@ -26,7 +26,7 @@ description: Instantaneous fields of turbulent channel and canopy flows, and the
 
 <section class="wrap fsec gal-sec" id="small-scales">
   {% assign ss = site.data.small_scales %}{% assign ssbase = '/assets/small_scales/' | relative_url %}
-  <div class="fsec-head"><h2>Small scales</h2><p>What the smallest motions do in a channel at $Re_\tau \approx 900$: how they spin and strain, where they take energy from the large ones, and where that energy turns to heat. DNS with 157 million points, one instant. $H$ is the half height.</p></div>
+  <div class="fsec-head"><h2>Small scales</h2><p>What the smallest motions do in a channel at $Re_\tau \approx 900$: their topology in $Q$ and $R$, the energy flux $\Pi$ they receive, the direction of $\boldsymbol\omega$ and the dissipation $\varepsilon$. DNS with 157 million points at one instant. $H$ is the half height, $\boldsymbol\omega = \nabla\times\mathbf u$ and $S_{ij}$ the strain rate.</p></div>
   <iframe class="drop-flow" src="{{ ssbase }}interactive/drop_and_flow.html" title="Interactive figure: the drop and the flow" loading="lazy"></iframe>
   {% for s in ss %}{% if s.wide %}{% include gal_item.html s=s base=ssbase %}{% endif %}{% endfor %}
   <div class="gallery">{% for s in ss %}{% unless s.wide %}{% include gal_item.html s=s base=ssbase %}{% endunless %}{% endfor %}</div>
