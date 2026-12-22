@@ -4,14 +4,14 @@ title: Gallery
 permalink: /gallery/
 body_class: night
 math: true
-description: Instantaneous fields of turbulent channel and canopy flows computed with torChannel.
+description: Instantaneous fields of turbulent channel and canopy flows computed with torChannel, and the small scales of turbulence.
 ---
 {% assign g = site.data.torchannel_gallery %}
 {% assign base = '/assets/torchannel/' | relative_url %}
 <section class="wrap page flow-head">
   <h1>Gallery</h1>
   <p class="lead">Single instants of two turbulent flows, computed with <a href="{{ '/torchannel/' | relative_url }}">torChannel</a>. Vortices are surfaces of the $Q$ criterion, slow fluid is a surface of negative $u'$. Click a picture to see it at full size, with its colour bars and how it was drawn.</p>
-  <nav class="scroll toc"><a href="#canopy">Canopy</a><a href="#channel">Channel at $Re_\tau \approx 900$</a></nav>
+  <nav class="scroll toc"><a href="#canopy">Canopy</a><a href="#channel">Channel at $Re_\tau \approx 900$</a><a href="#small-scales">Small scales</a></nav>
 </section>
 
 <section class="wrap fsec gal-sec" id="canopy">
@@ -24,8 +24,16 @@ description: Instantaneous fields of turbulent channel and canopy flows computed
   <div class="gallery">{% for s in g %}{% unless s.name contains 'canopy' %}{% include gal_item.html s=s base=base %}{% endunless %}{% endfor %}</div>
 </section>
 
+<section class="wrap fsec gal-sec" id="small-scales">
+  {% assign ss = site.data.small_scales %}{% assign ssbase = '/assets/small_scales/' | relative_url %}
+  <div class="fsec-head"><h2>Small scales</h2><p>What the smallest motions do in a channel at $Re_\tau \approx 900$: their topology in $Q$ and $R$, the energy flux $\Pi$ they receive, the direction of $\boldsymbol\omega$ and the dissipation $\varepsilon$. DNS with 157 million points at one instant. $H$ is the half height, $\boldsymbol\omega = \nabla\times\mathbf u$ and $S_{ij}$ the strain rate.</p></div>
+  <iframe class="drop-flow" src="{{ ssbase }}interactive/drop_and_flow.html" title="Interactive figure: the drop and the flow" loading="lazy"></iframe>
+  {% for s in ss %}{% if s.wide %}{% include gal_item.html s=s base=ssbase %}{% endif %}{% endfor %}
+  <div class="gallery">{% for s in ss %}{% unless s.wide %}{% include gal_item.html s=s base=ssbase %}{% endunless %}{% endfor %}</div>
+</section>
+
 <section class="wrap fsec fnote">
-  <p>Percentages describe the instant shown, not long-time averages. Lit 3D surfaces can look lighter or darker than their colour bar; the bars are exact for the two slices.</p>
+  <p>Percentages describe the instant shown, not long-time averages. Lit 3D surfaces can look lighter or darker than their colour bar; the bars are exact for the flat slices.</p>
 </section>
 
 <dialog class="lb" aria-label="Picture at full size">
@@ -43,6 +51,18 @@ description: Instantaneous fields of turbulent channel and canopy flows computed
     box.querySelector('.gal-more').hidden = false;
     dlg.showModal();
   }));
+  // The interactive figure is a page of its own: drop its padding, shrink its title and give the frame its height.
+  const frame = document.querySelector('.drop-flow');
+  const fit = () => {
+    const m = frame.contentDocument?.querySelector('main');
+    if (!m) return;
+    m.style.padding = '0';
+    m.querySelector('h1').style.fontSize = '26px';
+    frame.style.height = m.offsetHeight + 'px';
+    if (!m.dataset.watched) { m.dataset.watched = 1; new ResizeObserver(fit).observe(m); }
+  };
+  frame.addEventListener('load', fit);
+  fit();
   dlg.querySelector('.lb-x').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 }

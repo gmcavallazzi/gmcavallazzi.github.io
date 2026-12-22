@@ -22,6 +22,7 @@ push to `main` and GitHub rebuilds it.
 | /opposition/ page | `_data/opposition.yml`, `opposition.html`, `assets/opposition/` |
 | /torchannel/ page | `torchannel.html` (equations and a three-picture teaser) |
 | /gallery/ page | `gallery.html`, `_data/torchannel_gallery.yml`, `_includes/gal_item.html`, `assets/torchannel/` |
+| Small scales section of /gallery/ | `_data/small_scales.yml`, `assets/small_scales/` (interactive figure in `interactive/`) |
 | Layout shared by the two video pages | `_layouts/vis.html` |
 | Blog posts | `_posts/YYYY-MM-DD-title.md` |
 
