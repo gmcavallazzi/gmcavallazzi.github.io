@@ -17,7 +17,7 @@ description: Solvers, research code and side projects by Giorgio Maria Cavallazz
     {% for r in g.repos %}{% if r.spotlight %}{% continue %}{% endif %}
     <li>
       <a href="{{ r.url }}">
-        <span class="icons">{% for i in r.icons %}{% capture ic %}icon/{{ i }}.svg{% endcapture %}{% include {{ ic }} %}{% endfor %}</span>
+        <span class="icons">{% for i in r.icons %}{% include ico.html name=i %}{% endfor %}</span>
         <b>{{ r.name }}</b>
         <span>{{ r.text }}</span>
       </a>

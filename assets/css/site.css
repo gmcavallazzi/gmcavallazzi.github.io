@@ -112,6 +112,7 @@ body:not(.home) main { padding-top: 60px; }
 .links a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; text-decoration: none; font-size: 14px; font-weight: 500; }
 .links a:hover { text-decoration: underline; }
 .ico { width: 16px; height: 16px; flex: none; }
+.ico.mask { display: inline-block; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
 
 /* Sketches */
 .sk { width: 100%; height: auto; display: block; color: var(--ink); }

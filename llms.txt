@@ -1,0 +1,35 @@
+---
+---
+# {{ site.title }}
+
+> Scientist at the A*STAR Institute of Advanced Intelligence and Computing (IAIC) in Singapore, working on computational fluid dynamics and machine learning. PhD at City St George's, University of London, on turbulence control with multi-agent reinforcement learning.
+
+Google Scholar: {{ site.links.scholar }}
+ORCID: {{ site.links.orcid }}
+GitHub: {{ site.links.github }}
+LinkedIn: {{ site.links.linkedin }}
+
+## Pages
+{% assign ps = site.html_pages | where_exp: "p", "p.title" | sort: "url" %}{% for p in ps %}{% unless p.url == '/404.html' %}
+- [{{ p.title }}]({{ p.url | absolute_url }}): {{ p.description }}{% endunless %}{% endfor %}
+
+## Papers
+{% for p in site.data.papers %}
+### {{ p.title }}
+
+{{ p.authors }}. {{ p.venue }}{% if p.ref %}, {{ p.ref }}{% endif %}{% if p.status %}, {{ p.status }}{% endif %}, {{ p.year }}.{% if p.doi %} {{ p.doi }}{% endif %}{% if p.arxiv %} https://arxiv.org/abs/{{ p.arxiv }}{% endif %}{% if p.code %} Code: {{ p.code }}{% endif %}
+{% if p.summary %}
+{{ p.summary }}
+{% endif %}{% endfor %}
+## Code
+{% for g in site.data.code %}{% for r in g.repos %}
+- [{{ r.name }}]({{ r.url }}): {{ r.text }}{% endfor %}{% endfor %}
+
+## Side projects
+{% for x in site.data.projects %}
+- [{{ x.name }}]({{ x.url | default: x.repo }}): {{ x.text }}{% endfor %}
+{% if site.posts.size > 0 %}
+## Writing
+{% for post in site.posts %}
+- [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.description }}{% endfor %}
+{% endif %}
