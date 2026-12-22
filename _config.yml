@@ -13,8 +13,8 @@ links:
   work_email: cavallazzig@a-star.edu.sg
 
 # Paste the content="..." code from Google Search Console and Bing Webmaster Tools here
-google_site_verification: ""
-bing_site_verification: ""
+google_site_verification: "eiwufDsi4UYR07kbohA7npbTcHd1i6ElXwimkA4MR5o"
+bing_site_verification: "7E5962BE1CDFF825909CC4E2EE7637DE"
 
 permalink: /writing/:year/:title/
 markdown: kramdown
