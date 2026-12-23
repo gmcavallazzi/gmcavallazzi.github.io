@@ -4,156 +4,158 @@ title: torChannel
 permalink: /torchannel/
 body_class: night
 math: true
-description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one GPU. Equations, numerics and pictures of the flows it computes.
+description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one GPU. Equations, numerics and validation.
 ---
 {% assign tc = site.data.code[0].repos | where: "name", "torChannel" | first %}
 {% assign g = site.data.torchannel_gallery %}
 {% assign base = '/assets/torchannel/' | relative_url %}
-<section class="wrap page flow-head tc-head">
+<section class="wrap page flow-head tc-head" id="pictures">
   <h1 class="mono">torChannel</h1>
-  <p class="lead">DNS and LES of turbulent channel flow on one GPU, written entirely in PyTorch. Every field is a tensor and every operator a tensor operation, so the solver can be read, changed and stepped from a Python loop.</p>
-  <ul class="tags">{% for t in tc.tags %}<li>{{ t }}</li>{% endfor %}</ul>
-  <p class="refs"><a href="{{ tc.url }}">Source on GitHub</a><span>MIT licence</span></p>
-  <nav class="scroll toc"><a href="#equations">Equations</a><a href="#grid">Grid</a><a href="#time">Time step</a><a href="#pressure">Pressure</a><a href="#les">LES</a><a href="#canopy-ibm">Canopies</a><a href="#validation">Validation</a><a href="#speed">Precision and speed</a><a href="#pictures">Pictures</a></nav>
+  <p class="lead">DNS and LES of turbulent channel flow in PyTorch, on one GPU.</p>
+  <p class="refs"><a href="{{ tc.url }}">GitHub</a><a href="{{ '/gallery/' | relative_url }}">Gallery</a><span>MIT licence</span></p>
+  <div class="teaser">{% assign picks = "canopy_few_filaments_vortices_speed,channel_mixed_outer_clear,canopy_mixed_whole_clear" | split: "," %}{% for n in picks %}{% assign s = g | where: "name", n | first %}<a href="{{ '/gallery/' | relative_url }}#{{ s.name }}"><span class="shot-frame" style="aspect-ratio: {{ s.ratio }}"><img class="still" src="{{ base }}stills/{{ s.name }}.webp" alt="{{ s.title }}"></span></a>{% endfor %}</div>
+  <nav class="scroll toc"><a href="#method">Method</a><a href="#validation">Validation</a><a href="#speed">Speed</a><a href="#references">References</a></nav>
 </section>
 
-<section class="wrap fsec tc-sec" id="equations">
-  <div class="fsec-head"><h2>Equations</h2><p>Incompressible Navier–Stokes in a box periodic in $x$ and $y$, with a no-slip wall at $z = 0$. The top is a second wall (closed channel) or free-slip (open channel).</p></div>
-  <div class="eq">
-    $$\frac{\partial \mathbf u}{\partial t} + \nabla\cdot(\mathbf u\,\mathbf u) = -\nabla p + \nabla\cdot\big[\,2(\nu + \nu_t)\,\mathsf S\,\big] + f_x\,\mathbf e_x + \mathbf f_{\mathrm{IB}}, \qquad \nabla\cdot\mathbf u = 0$$
-  </div>
-  <p class="eq-note">$\mathsf S = \tfrac12(\nabla\mathbf u + \nabla\mathbf u^{\mathsf T})$. With $\nu_t = 0$ it is a DNS. $\mathbf f_{\mathrm{IB}}$ is the force of the immersed filaments. $f_x$ holds the flow rate fixed, exactly, at every step; a constant pressure gradient can be set instead.</p>
-  <div class="eq">$$f_x = \frac{U_b - \langle u\rangle_V}{\Delta t}$$</div>
-</section>
-
-<section class="wrap fsec tc-sec" id="grid">
-  <div class="fsec-head"><h2>Grid</h2><p>Second-order finite volumes on a staggered grid: $u$, $v$, $w$ on the cell faces, $p$ at the centres. Uniform in $x$ and $y$. In $z$ the faces cluster at the walls.</p></div>
-  <div class="eq">$$z_k = \frac{L_z}{2}\left[\,1 + \frac{\tanh(\gamma\,\xi_k)}{\tanh\gamma}\,\right], \qquad \xi_k = \frac{2k}{n_z} - 1$$</div>
-  <p class="eq-note">That is the grid of a closed channel. An open channel clusters at the bottom wall only. A canopy clusters at the bed and again at the filament tips, with the outer stretching chosen for $C^1$ continuity there.</p>
-</section>
-
-<section class="wrap fsec tc-sec" id="time">
-  <div class="fsec-head"><h2>Time step</h2><p>Adams–Bashforth 2 or three-stage Runge–Kutta for advection, horizontal diffusion and the subgrid stress, Crank–Nicolson for diffusion in $z$. The fine wall cells then set no viscous limit on $\Delta t$, which follows a target CFL.</p></div>
-  <div class="eq">$$\mathbf u^{*} = \mathbf u^{k} + \Delta t\left(\gamma_k\,\mathbf N^{k} + \zeta_k\,\mathbf N^{k-1}\right) - \Delta t_k\,\nabla p^{k}, \qquad \Delta t_k = (\gamma_k + \zeta_k)\,\Delta t$$</div>
-  <div class="eq">$$\left(1 - \tfrac{\nu\Delta t_k}{2}\,\partial_{zz}\right)\mathbf u^{**} = \mathbf u^{*} + \tfrac{\nu\Delta t_k}{2}\,\partial_{zz}\mathbf u^{k}$$</div>
-  <div class="eq-grid two">
-    <div><h3>AB2</h3>
-      <div class="eq">$$\gamma = \tfrac32, \qquad \zeta = -\tfrac12$$</div>
-      <p class="eq-note">One pressure solve per step. Works with every model.</p>
-    </div>
-    <div><h3>RK3</h3>
-      <div class="eq">$$\gamma_k = \tfrac{8}{15},\ \tfrac{5}{12},\ \tfrac34, \qquad \zeta_k = 0,\ -\tfrac{17}{60},\ -\tfrac{5}{12}$$</div>
-      <p class="eq-note">Low-storage scheme of <a href="#ref-spalart">Spalart, Moser &amp; Rogers (1991)</a>, with a pressure solve in every substep. A step costs about three of AB2 and can be longer: the advective limit is CFL $= \sqrt3$. For the plain channel and LES.</p>
+<section class="wrap fsec tc" id="method">
+  <h2>Method</h2>
+  <div class="row" id="equations">
+    <h3>Equations</h3>
+    <div>
+      <div class="eq">$$\partial_t\mathbf u + \nabla\cdot(\mathbf u\,\mathbf u) = -\nabla p + \nabla\cdot\big[2(\nu + \nu_t)\,\mathsf S\big] + f_x\,\mathbf e_x + \mathbf f_{\mathrm{IB}}$$</div>
+      <div class="eq">$$\nabla\cdot\mathbf u = 0, \qquad f_x = \frac{U_b - \langle u\rangle}{\Delta t}$$</div>
+      <p>Periodic in $x$ and $y$. Closed or open channel in $z$.</p>
     </div>
   </div>
-  <p class="eq-note">Both are second order in time. Every line in $z$ is a tridiagonal system. All of them are solved at once on the GPU, with a Triton kernel on CUDA.</p>
-</section>
-
-<section class="wrap fsec tc-sec" id="pressure">
-  <div class="fsec-head"><h2>Pressure</h2><p>A projection makes the velocity divergence-free.</p></div>
-  <div class="eq">$$\nabla^2\varphi = \frac{\nabla\cdot\mathbf u^{**}}{\Delta t_k}, \qquad \mathbf u^{k+1} = \mathbf u^{**} - \Delta t_k\,\nabla\varphi, \qquad \partial_z\varphi = 0 \ \text{at the walls}$$</div>
-  <p class="eq-note">FFTs in $x$ and $y$ turn this into one tridiagonal system in $z$ per wavenumber pair, with the modified wavenumbers of the second-order stencil. The pressure is accumulated from $\varphi$ step by step (incremental projection), and the whole solve can be captured as a CUDA graph.</p>
-  <div class="eq">$$\left(\delta_{zz} - \tilde k_x^2 - \tilde k_y^2\right)\hat\varphi = \widehat{\mathrm{rhs}}, \qquad \tilde k_x = \frac{2}{\Delta x}\,\sin\frac{k_x\Delta x}{2}$$</div>
-</section>
-
-<section class="wrap fsec tc-sec" id="les">
-  <div class="fsec-head"><h2>LES</h2><p>Wall-resolved LES with an eddy viscosity. WALE and Vreman vanish in laminar shear and need no wall damping, and $\nu_t$ is exactly zero on the walls. There is no wall model.</p></div>
-  <div class="eq-grid">
-    <div><h3>WALE</h3>
+  <div class="row" id="grid">
+    <h3>Space</h3>
+    <div>
+      <div class="eq">$$z_k = \frac{L_z}{2}\left[1 + \frac{\tanh(\gamma\,\xi_k)}{\tanh\gamma}\right], \qquad \xi_k = \frac{2k}{n_z} - 1$$</div>
+      <p>Second-order finite differences, staggered. Uniform in $x$ and $y$.</p>
+    </div>
+  </div>
+  <div class="row" id="time">
+    <h3>Time</h3>
+    <div>
+      <div class="eq">$$\mathbf u^{*} = \mathbf u^{k} + \Delta t\left(\gamma_k\,\mathbf N^{k} + \zeta_k\,\mathbf N^{k-1}\right) - \Delta t_k\,\nabla p^{k}$$</div>
+      <div class="eq">$$\left(1 - \tfrac{\nu\Delta t_k}{2}\,\partial_{zz}\right)\mathbf u^{**} = \mathbf u^{*} + \tfrac{\nu\Delta t_k}{2}\,\partial_{zz}\mathbf u^{k}$$</div>
+      <div class="tc-table coef"><table>
+        <thead><tr><td></td><th scope="col">$\gamma_k$</th><th scope="col">$\zeta_k$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AB2</th><td>$\tfrac32$</td><td>$-\tfrac12$</td></tr>
+          <tr><th scope="row">RK3</th><td>$\tfrac{8}{15},\ \tfrac{5}{12},\ \tfrac34$</td><td>$0,\ -\tfrac{17}{60},\ -\tfrac{5}{12}$</td></tr>
+        </tbody>
+      </table></div>
+      <p>$\Delta t_k = (\gamma_k + \zeta_k)\,\Delta t$. RK3 from <a href="#ref-spalart">Spalart, Moser &amp; Rogers (1991)</a>.</p>
+    </div>
+  </div>
+  <div class="row" id="pressure">
+    <h3>Pressure</h3>
+    <div>
+      <div class="eq">$$\nabla^2\varphi = \frac{\nabla\cdot\mathbf u^{**}}{\Delta t_k}$$</div>
+      <div class="eq">$$\mathbf u^{k+1} = \mathbf u^{**} - \Delta t_k\,\nabla\varphi, \qquad p^{k+1} = p^k + \varphi$$</div>
+      <p>FFT in $x$ and $y$, tridiagonal solve in $z$.</p>
+    </div>
+  </div>
+  <div class="row" id="les">
+    <h3>LES</h3>
+    <div class="models">
       <div class="eq">$$\nu_t = (C_w\Delta)^2\,\frac{(\mathsf S^d_{ij}\mathsf S^d_{ij})^{3/2}}{(\mathsf S_{ij}\mathsf S_{ij})^{5/2} + (\mathsf S^d_{ij}\mathsf S^d_{ij})^{5/4}}$$</div>
-      <p class="eq-note">$\mathsf S^d_{ij} = \tfrac12\left(g_{ik}g_{kj} + g_{jk}g_{ki}\right) - \tfrac13\,\delta_{ij}\,g_{km}g_{mk}$, with $g_{ij} = \partial u_i/\partial x_j$. Default $C_w = 0.325$.</p>
+      <p>WALE, <a href="#ref-nicoud">Nicoud &amp; Ducros (1999)</a></p>
+      <div class="eq">$$\nu_t = C_v\sqrt{\frac{B_\beta}{\alpha_{ij}\alpha_{ij}}}$$</div>
+      <p><a href="#ref-vreman04">Vreman (2004)</a></p>
+      <div class="eq">$$\nu_t = \mathcal F(\nabla\mathbf u,\,\Delta_x, \Delta_y, \Delta_z)$$</div>
+      <p>Any Python function, e.g. a neural network</p>
     </div>
-    <div><h3>Vreman</h3>
-      <div class="eq">$$\nu_t = C_v\sqrt{\frac{B_\beta}{\alpha_{ij}\alpha_{ij}}}, \qquad \beta_{ij} = \Delta_m^2\,\alpha_{mi}\,\alpha_{mj}$$</div>
-      <p class="eq-note">$\alpha_{ij} = \partial u_j/\partial x_i$ and $B_\beta = \beta_{11}\beta_{22} - \beta_{12}^2 + \beta_{11}\beta_{33} - \beta_{13}^2 + \beta_{22}\beta_{33} - \beta_{23}^2$. Default $C_v = 0.07$.</p>
+  </div>
+  <div class="row" id="canopy-ibm">
+    <h3>Canopies</h3>
+    <div>
+      <div class="eq">$$\mathbf f_{\mathrm{IB}} = \sum_l \mathbf F_l\,\phi_l, \qquad \sum_m S_{lm}\,\mathbf F_m = -\frac{\mathbf U_l}{\Delta t}$$</div>
+      <div class="eq">$$\mathbf U_l = \sum_{\mathbf x}\mathbf u\,\phi_l\,\Delta V, \qquad S_{lm} = \sum_{\mathbf x}\phi_l\,\phi_m\,\Delta V$$</div>
+      <p>Rigid filaments, RKPM kernels $\phi_l$ (<a href="#ref-pinelli">Pinelli et al. 2010</a>). Comparison with <a href="#ref-monti">Monti et al. (2022)</a> in progress.</p>
     </div>
-    <div><h3>Your own</h3>
-      <div class="eq">$$\nu_t = \mathcal F\big(\nabla\mathbf u;\ \Delta_x, \Delta_y, \Delta_z\big)$$</div>
-      <p class="eq-note">Any Python function of the nine velocity gradients and the three filter widths that returns $\nu_t$, set at run time. A neural network works.</p>
+  </div>
+  <div class="row" id="python">
+    <h3>Control</h3>
+    <div>
+<pre><code>env = ChannelFlowEnv("config.yaml")
+obs = env.reset()                            # wall shear stress
+obs, reward, done, info = env.step(action)   # blowing and suction</code></pre>
     </div>
   </div>
 </section>
 
-<section class="wrap fsec tc-sec" id="canopy-ibm">
-  <div class="fsec-head"><h2>Canopies</h2><p>Rigid filaments by direct forcing with RKPM kernels (<a href="#ref-pinelli">Pinelli et al. 2010</a>), as in <a href="#ref-monti">Monti et al. (2022)</a>. Each filament is a stack of rings of four markers $\mathbf X_l$.</p></div>
-  <div class="eq">$$\mathbf U_l = \sum_{\mathbf x}\mathbf u(\mathbf x)\,\phi_l(\mathbf x)\,\Delta V, \qquad \mathbf F_l = -\alpha\,\frac{\mathbf U_l}{\Delta t}, \qquad \mathbf f_{\mathrm{IB}}(\mathbf x) = \sum_l \varepsilon_l\,\mathbf F_l\,\phi_l(\mathbf x)$$</div>
-  <div class="eq">$$\sum_{\mathbf x}\phi_l\,\Delta V = 1, \qquad \sum_{\mathbf x}(\mathbf x - \mathbf X_l)\,\phi_l\,\Delta V = \mathbf 0$$</div>
-  <p class="eq-note">The kernels $\phi_l$ are Roma windows corrected to reproduce linear fields exactly on the stretched staggered grid, one-sided at the wall. Spreading uses the same kernels, scaled by the self-response normalisation $\varepsilon_l$. The gain $\alpha$ stays 10% below the stability limit, found from the largest eigenvalue of the marker coupling. The force acts after the implicit step and before the projection. Filaments sit at random inside their lattice tiles, because a regular array locks the exchange between the canopy and the flow above.</p>
-</section>
-
-<section class="wrap fsec tc-sec" id="validation">
-  <div class="fsec-head"><h2>Validation</h2><p>Closed channel at $Re_\tau = 177$ with RK3 on 384 × 384 × 256 points, at the bulk Reynolds number of <a href="#ref-mkm">Moser, Kim &amp; Mansour (1999)</a>.</p></div>
+<section class="wrap fsec tc" id="validation">
+  <h2>Validation</h2>
+  <p class="sub">$Re_\tau = 177$, RK3, 384 × 384 × 256, against <a href="#ref-mkm">Moser, Kim &amp; Mansour (1999)</a></p>
   <div class="tc-charts">
     <img src="{{ base }}charts/re180_mean_velocity_dark.svg" alt="Mean velocity in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
     <img src="{{ base }}charts/re180_rms_dark.svg" alt="Rms of the three velocity fluctuations in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
     <img src="{{ base }}charts/re180_shear_stress_dark.svg" alt="Reynolds shear stress in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
     <img src="{{ base }}charts/re180_production_dark.svg" alt="Production of turbulent kinetic energy in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
   </div>
-  <div class="tc-table" role="region" aria-label="Mean velocity and peak stresses" tabindex="0">
-    <table>
-      <thead><tr><td></td><th scope="col">$Re_\tau$</th><th scope="col">$U_c^+$</th><th scope="col">$u'^+$ peak</th><th scope="col">$v'^+$ peak</th><th scope="col">$w'^+$ peak</th><th scope="col">$-\overline{u'w'}^+$ peak</th></tr></thead>
+  <div class="tc-val">
+    <div class="tc-table"><table>
+      <thead><tr><td></td><th scope="col">torChannel</th><th scope="col">MKM</th></tr></thead>
       <tbody>
-        <tr><th scope="row">torChannel</th><td>177.0</td><td>18.48</td><td>2.64</td><td>1.08</td><td>0.83</td><td>0.72</td></tr>
-        <tr><th scope="row">Moser, Kim &amp; Mansour</th><td>178.1</td><td>18.30</td><td>2.66</td><td>1.09</td><td>0.84</td><td>0.72</td></tr>
+        <tr><th scope="row">$Re_\tau$</th><td>177.0</td><td>178.1</td></tr>
+        <tr><th scope="row">$U_c^+$</th><td>18.48</td><td>18.30</td></tr>
+        <tr><th scope="row">$C_f$</th><td>8.03 × 10⁻³</td><td>8.14 × 10⁻³</td></tr>
+        <tr><th scope="row">$U_c/U_b$</th><td>1.171</td><td>1.167</td></tr>
+        <tr><th scope="row">$H$</th><td>1.628</td><td>1.625</td></tr>
       </tbody>
-    </table>
-  </div>
-  <div class="tc-table" role="region" aria-label="Friction, shape factor and production" tabindex="0">
-    <table>
-      <thead><tr><td></td><th scope="col">$C_f$</th><th scope="col">$U_c/U_b$</th><th scope="col">$H$</th><th scope="col">$P^+$ peak</th></tr></thead>
+    </table></div>
+    <div class="tc-table"><table>
+      <thead><tr><td></td><th scope="col">torChannel</th><th scope="col">MKM</th></tr></thead>
       <tbody>
-        <tr><th scope="row">torChannel</th><td>8.03 × 10⁻³</td><td>1.171</td><td>1.628</td><td>0.218</td></tr>
-        <tr><th scope="row">Moser, Kim &amp; Mansour</th><td>8.14 × 10⁻³</td><td>1.167</td><td>1.625</td><td>0.218</td></tr>
+        <tr><th scope="row">$u'^+$ peak</th><td>2.64</td><td>2.66</td></tr>
+        <tr><th scope="row">$v'^+$ peak</th><td>1.08</td><td>1.09</td></tr>
+        <tr><th scope="row">$w'^+$ peak</th><td>0.83</td><td>0.84</td></tr>
+        <tr><th scope="row">$-\overline{u'w'}^+$ peak</th><td>0.72</td><td>0.72</td></tr>
+        <tr><th scope="row">$P^+$ peak</th><td>0.218</td><td>0.218</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
-  <p class="eq-note">$C_f = 2/U_b^{+2}$, &ensp;$H = \delta^*/\theta$, &ensp;$P^+ = -\overline{u'w'}^+\,\mathrm dU^+/\mathrm dz^+$</p>
-  <p class="eq-note">$L_x \times L_y \times L_z = 4\pi \times 2\pi \times 2$, &ensp;$\Delta x^+ = 5.8$, &ensp;$\Delta y^+ = 2.9$, &ensp;$\Delta z^+ = 0.37\text{–}2.4$, &ensp;$T = 200\,\delta/U_b$, &ensp;$|\tau^+ - (1 - z/\delta)| < 0.002$</p>
-  <div class="tc-files">
-    <h3>Download the statistics</h3>
-    <ul>
-      <li><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> Mean velocity, Reynolds stresses, total stress and production in wall units, 18 kB</li>
-      <li><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> The same over the full height, with 2D spectra at $z^+ = 14$, 44 and 176, 3.4 MB</li>
-    </ul>
-    <p class="eq-note">$z \perp$ wall, &ensp;$(u, v, w) \parallel (x, y, z)$</p>
+  <div class="row">
+    <h3>Definitions</h3>
+    <p>$C_f = 2/U_b^{+2}$, &ensp;$H = \delta^*/\theta$, &ensp;$P^+ = -\overline{u'w'}^+\,\mathrm dU^+/\mathrm dz^+$</p>
   </div>
-</section>
-
-<section class="wrap fsec tc-sec" id="speed">
-  <div class="fsec-head"><h2>Precision and speed</h2><p>Three working precisions. <code>float64</code> is the reference. <code>mixed</code> keeps the pressure solve in float64, because its $z$ operator is ill-conditioned at the largest scales, and runs the rest in float32. Statistics stay in float64 in every mode.</p></div>
-  <div class="tc-speed">
-    <figure class="cspot-chart"><figcaption>{{ tc.chart_title }}</figcaption>{% include chart/torchannel_bench.svg %}</figure>
-    <ul class="tc-facts">
-      <li><b>≈ 2×</b> for DNS in reduced precision: the kernels are limited by memory bandwidth</li>
-      <li><b>3–5×</b> for LES, which does more arithmetic per point</li>
-      <li><b>1.26×</b> the linear resolution fits on the same card</li>
-      <li><b>1.2 s</b> per step for the canopy, 576 × 432 × 300 points and 829 440 markers, in float64</li>
-    </ul>
+  <div class="row">
+    <h3>Run</h3>
+    <p>$4\pi \times 2\pi \times 2$, &ensp;$\Delta x^+ = 5.8$, &ensp;$\Delta y^+ = 2.9$, &ensp;$\Delta z^+ = 0.37\text{–}2.4$, &ensp;$T = 200\,\delta/U_b$, &ensp;$|\tau^+ - (1 - z/\delta)| &lt; 0.002$</p>
+  </div>
+  <div class="row">
+    <h3>Data</h3>
+    <p><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> profiles, 18 kB<br><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> profiles and 2D spectra, 3.4 MB</p>
+  </div>
+  <div class="row">
+    <h3>Also checked</h3>
+    <p><a href="#ref-lee">Lee &amp; Moser (2015)</a>, <a href="#ref-vreman">Vreman &amp; Kuerten (2014)</a></p>
   </div>
 </section>
 
-<section class="wrap fsec tc-sec" id="python">
-  <div class="fsec-head"><h2>From Python</h2><p>The solver is a Python object. It can be stepped from a loop, with wall blowing and suction as the action and the wall shear stress as the observation, and wrapped as a <code>gymnasium</code> environment. Gradients do not flow through the solver: the environment is meant for gradient-free methods and RL.</p></div>
+<section class="wrap fsec tc" id="speed">
+  <h2>Speed</h2>
+  <div class="row">
+    <h3>Time per step</h3>
+    <div>
+      <figure class="tc-bench">{% include chart/torchannel_bench.svg %}</figure>
+      <p>AB2, one NVIDIA GB10</p>
+    </div>
+  </div>
 </section>
 
-<section class="wrap fsec" id="pictures">
-  <div class="fsec-head"><h2>Pictures</h2><p>Instantaneous fields computed with torChannel: a filamentous canopy and a channel at $Re_\tau \approx 900$, with $Q$-criterion vortices, low-speed structures and slices.</p></div>
-  <div class="teaser">{% assign picks = "canopy_few_filaments_vortices_speed,channel_mixed_outer_clear,canopy_mixed_whole_clear" | split: "," %}{% for n in picks %}{% assign s = g | where: "name", n | first %}<a href="{{ '/gallery/' | relative_url }}#{{ s.name }}"><span class="shot-frame" style="aspect-ratio: {{ s.ratio }}"><img class="still" src="{{ base }}stills/{{ s.name }}.webp" alt="{{ s.title }}" loading="lazy"></span></a>{% endfor %}</div>
-  <p class="more"><a href="{{ '/gallery/' | relative_url }}">All twelve in the gallery</a></p>
-</section>
-
-<section class="wrap fsec fnote">
-  <p>Statistics are checked against <a href="#ref-mkm">Moser, Kim &amp; Mansour (1999)</a>, <a href="#ref-lee">Lee &amp; Moser (2015)</a> and <a href="#ref-vreman">Vreman &amp; Kuerten (2014)</a>. The comparison of the canopy with <a href="#ref-monti">Monti et al. (2022)</a> is still running. One GPU only, with no MPI; no scalar transport.</p>
-</section>
-
-<section class="wrap fsec tc-sec" id="references">
-  <div class="fsec-head"><h2>References</h2></div>
+<section class="wrap fsec tc" id="references">
+  <h2>References</h2>
   <ul class="tc-refs">
     <li id="ref-lee">M. Lee and R. D. Moser, “Direct numerical simulation of turbulent channel flow up to $Re_\tau \approx 5200$”, <em>Journal of Fluid Mechanics</em> <b>774</b>, 395–415 (2015). <a href="https://doi.org/10.1017/jfm.2015.268">doi:10.1017/jfm.2015.268</a></li>
     <li id="ref-monti">A. Monti, S. Nicholas, M. Omidyeganeh, A. Pinelli and M. E. Rosti, “On the solidity parameter in canopy flows”, <em>Journal of Fluid Mechanics</em> <b>945</b>, A17 (2022). <a href="https://doi.org/10.1017/jfm.2022.551">doi:10.1017/jfm.2022.551</a></li>
     <li id="ref-mkm">R. D. Moser, J. Kim and N. N. Mansour, “Direct numerical simulation of turbulent channel flow up to $Re_\tau = 590$”, <em>Physics of Fluids</em> <b>11</b>(4), 943–945 (1999). <a href="https://doi.org/10.1063/1.869966">doi:10.1063/1.869966</a></li>
+    <li id="ref-nicoud">F. Nicoud and F. Ducros, “Subgrid-scale stress modelling based on the square of the velocity gradient tensor”, <em>Flow, Turbulence and Combustion</em> <b>62</b>, 183–200 (1999). <a href="https://doi.org/10.1023/A:1009995426001">doi:10.1023/A:1009995426001</a></li>
     <li id="ref-pinelli">A. Pinelli, I. Z. Naqavi, U. Piomelli and J. Favier, “Immersed-boundary methods for general finite-difference and finite-volume Navier–Stokes solvers”, <em>Journal of Computational Physics</em> <b>229</b>(24), 9073–9091 (2010). <a href="https://doi.org/10.1016/j.jcp.2010.08.021">doi:10.1016/j.jcp.2010.08.021</a></li>
     <li id="ref-spalart">P. R. Spalart, R. D. Moser and M. M. Rogers, “Spectral methods for the Navier–Stokes equations with one infinite and two periodic directions”, <em>Journal of Computational Physics</em> <b>96</b>(2), 297–324 (1991). <a href="https://doi.org/10.1016/0021-9991(91)90238-G">doi:10.1016/0021-9991(91)90238-G</a></li>
+    <li id="ref-vreman04">A. W. Vreman, “An eddy-viscosity subgrid-scale model for turbulent shear flow: Algebraic theory and applications”, <em>Physics of Fluids</em> <b>16</b>, 3670–3681 (2004). <a href="https://doi.org/10.1063/1.1785131">doi:10.1063/1.1785131</a></li>
     <li id="ref-vreman">A. W. Vreman and J. G. M. Kuerten, “Comparison of direct numerical simulation databases of turbulent channel flow at $Re_\tau = 180$”, <em>Physics of Fluids</em> <b>26</b>(1), 015102 (2014). <a href="https://doi.org/10.1063/1.4861064">doi:10.1063/1.4861064</a></li>
   </ul>
 </section>
