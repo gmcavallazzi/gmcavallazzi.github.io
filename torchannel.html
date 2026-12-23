@@ -49,8 +49,12 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
     <p>Same grid, time step and scheme, no output. After 100 steps from one field at $Re_\tau = 180$, the velocities of the two codes differ by less than $7 \times 10^{-6}$ rms.</p>
   </div>
   <div class="row">
+    <h3>AB2</h3>
+    <p>One pressure solve per step instead of three: 15.8 ms in double precision and 6.8 ms in single, on 192 × 192 × 256.</p>
+  </div>
+  <div class="row">
     <h3>Reproduce</h3>
-    <p><a href="{{ tc.url }}/tree/main/benchmarks/cans_rtx3080">Conditions, raw data and how to repeat it</a></p>
+    <p><a href="{{ tc.url }}/tree/main/benchmarks/cans_rtx3080">Conditions, raw data and scripts</a></p>
   </div>
 </section>
 
