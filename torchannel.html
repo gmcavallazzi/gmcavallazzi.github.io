@@ -73,7 +73,7 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
     <div>
       <div class="eq">$$\mathbf f_{\mathrm{IB}} = \sum_l \mathbf F_l\,\phi_l, \qquad \sum_m S_{lm}\,\mathbf F_m = -\frac{\mathbf U_l}{\Delta t}$$</div>
       <div class="eq">$$\mathbf U_l = \sum_{\mathbf x}\mathbf u\,\phi_l\,\Delta V, \qquad S_{lm} = \sum_{\mathbf x}\phi_l\,\phi_m\,\Delta V$$</div>
-      <p>Rigid filaments, RKPM kernels $\phi_l$ (<a href="#ref-pinelli">Pinelli et al. 2010</a>). Comparison with <a href="#ref-monti">Monti et al. (2022)</a> in progress.</p>
+      <p>Rigid filaments as in <a href="#ref-monti">Monti et al. (2022)</a>, RKPM kernels $\phi_l$ from <a href="#ref-pinelli">Pinelli et al. (2010)</a>.</p>
     </div>
   </div>
   <div class="row" id="python">
@@ -129,10 +129,6 @@ obs, reward, done, info = env.step(action)   # blowing and suction</code></pre>
     <h3>Data</h3>
     <p><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> profiles, 18 kB<br><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> profiles and 2D spectra, 3.4 MB</p>
   </div>
-  <div class="row">
-    <h3>Also checked</h3>
-    <p><a href="#ref-lee">Lee &amp; Moser (2015)</a>, <a href="#ref-vreman">Vreman &amp; Kuerten (2014)</a></p>
-  </div>
 </section>
 
 <section class="wrap fsec tc" id="speed">
@@ -141,7 +137,7 @@ obs, reward, done, info = env.step(action)   # blowing and suction</code></pre>
     <h3>Time per step</h3>
     <div>
       <figure class="tc-bench">{% include chart/torchannel_bench.svg %}</figure>
-      <p>AB2, one NVIDIA GB10</p>
+      <p>192 × 192 × 256, one NVIDIA GB10</p>
     </div>
   </div>
 </section>
@@ -149,13 +145,11 @@ obs, reward, done, info = env.step(action)   # blowing and suction</code></pre>
 <section class="wrap fsec tc" id="references">
   <h2>References</h2>
   <ul class="tc-refs">
-    <li id="ref-lee">M. Lee and R. D. Moser, “Direct numerical simulation of turbulent channel flow up to $Re_\tau \approx 5200$”, <em>Journal of Fluid Mechanics</em> <b>774</b>, 395–415 (2015). <a href="https://doi.org/10.1017/jfm.2015.268">doi:10.1017/jfm.2015.268</a></li>
     <li id="ref-monti">A. Monti, S. Nicholas, M. Omidyeganeh, A. Pinelli and M. E. Rosti, “On the solidity parameter in canopy flows”, <em>Journal of Fluid Mechanics</em> <b>945</b>, A17 (2022). <a href="https://doi.org/10.1017/jfm.2022.551">doi:10.1017/jfm.2022.551</a></li>
     <li id="ref-mkm">R. D. Moser, J. Kim and N. N. Mansour, “Direct numerical simulation of turbulent channel flow up to $Re_\tau = 590$”, <em>Physics of Fluids</em> <b>11</b>(4), 943–945 (1999). <a href="https://doi.org/10.1063/1.869966">doi:10.1063/1.869966</a></li>
     <li id="ref-nicoud">F. Nicoud and F. Ducros, “Subgrid-scale stress modelling based on the square of the velocity gradient tensor”, <em>Flow, Turbulence and Combustion</em> <b>62</b>, 183–200 (1999). <a href="https://doi.org/10.1023/A:1009995426001">doi:10.1023/A:1009995426001</a></li>
     <li id="ref-pinelli">A. Pinelli, I. Z. Naqavi, U. Piomelli and J. Favier, “Immersed-boundary methods for general finite-difference and finite-volume Navier–Stokes solvers”, <em>Journal of Computational Physics</em> <b>229</b>(24), 9073–9091 (2010). <a href="https://doi.org/10.1016/j.jcp.2010.08.021">doi:10.1016/j.jcp.2010.08.021</a></li>
     <li id="ref-spalart">P. R. Spalart, R. D. Moser and M. M. Rogers, “Spectral methods for the Navier–Stokes equations with one infinite and two periodic directions”, <em>Journal of Computational Physics</em> <b>96</b>(2), 297–324 (1991). <a href="https://doi.org/10.1016/0021-9991(91)90238-G">doi:10.1016/0021-9991(91)90238-G</a></li>
     <li id="ref-vreman04">A. W. Vreman, “An eddy-viscosity subgrid-scale model for turbulent shear flow: Algebraic theory and applications”, <em>Physics of Fluids</em> <b>16</b>, 3670–3681 (2004). <a href="https://doi.org/10.1063/1.1785131">doi:10.1063/1.1785131</a></li>
-    <li id="ref-vreman">A. W. Vreman and J. G. M. Kuerten, “Comparison of direct numerical simulation databases of turbulent channel flow at $Re_\tau = 180$”, <em>Physics of Fluids</em> <b>26</b>(1), 015102 (2014). <a href="https://doi.org/10.1063/1.4861064">doi:10.1063/1.4861064</a></li>
   </ul>
 </section>
