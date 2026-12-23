@@ -107,15 +107,15 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
       </tbody>
     </table>
   </div>
-  <p class="eq-note">$C_f = 2/U_b^{+2}$, $H$ shape factor, $P$ production of turbulent kinetic energy.</p>
-  <p class="eq-note">Box $4\pi \times 2\pi \times 2$, $\Delta x^+ = 5.8$, $\Delta y^+ = 2.9$, $\Delta z^+ = 0.37$ to $2.4$. Averaged over 200 $\delta/U_b$, total stress linear to 0.2%.</p>
+  <p class="eq-note">$C_f = 2/U_b^{+2}$, &ensp;$H = \delta^*/\theta$, &ensp;$P^+ = -\overline{u'w'}^+\,\mathrm dU^+/\mathrm dz^+$</p>
+  <p class="eq-note">$L_x \times L_y \times L_z = 4\pi \times 2\pi \times 2$, &ensp;$\Delta x^+ = 5.8$, &ensp;$\Delta y^+ = 2.9$, &ensp;$\Delta z^+ = 0.37\text{–}2.4$, &ensp;$T = 200\,\delta/U_b$, &ensp;$|\tau^+ - (1 - z/\delta)| < 0.002$</p>
   <div class="tc-files">
     <h3>Download the statistics</h3>
     <ul>
       <li><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> Mean velocity, Reynolds stresses, total stress and production in wall units, 18 kB</li>
       <li><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> The same over the full height, with 2D spectra at $z^+ = 14$, 44 and 176, 3.4 MB</li>
     </ul>
-    <p class="eq-note">$z$ is wall-normal, with velocity $w$. Details in the files.</p>
+    <p class="eq-note">$z \perp$ wall, &ensp;$(u, v, w) \parallel (x, y, z)$</p>
   </div>
 </section>
 
