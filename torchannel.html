@@ -14,7 +14,7 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
   <p class="lead">DNS and LES of turbulent channel flow on one GPU, written entirely in PyTorch. Every field is a tensor and every operator a tensor operation, so the solver can be read, changed and stepped from a Python loop.</p>
   <ul class="tags">{% for t in tc.tags %}<li>{{ t }}</li>{% endfor %}</ul>
   <p class="refs"><a href="{{ tc.url }}">Source on GitHub</a><span>MIT licence</span></p>
-  <nav class="scroll toc"><a href="#equations">Equations</a><a href="#grid">Grid</a><a href="#time">Time step</a><a href="#pressure">Pressure</a><a href="#les">LES</a><a href="#canopy-ibm">Canopies</a><a href="#speed">Precision and speed</a><a href="#pictures">Pictures</a></nav>
+  <nav class="scroll toc"><a href="#equations">Equations</a><a href="#grid">Grid</a><a href="#time">Time step</a><a href="#pressure">Pressure</a><a href="#les">LES</a><a href="#canopy-ibm">Canopies</a><a href="#validation">Validation</a><a href="#speed">Precision and speed</a><a href="#pictures">Pictures</a></nav>
 </section>
 
 <section class="wrap fsec tc-sec" id="equations">
@@ -33,15 +33,25 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
 </section>
 
 <section class="wrap fsec tc-sec" id="time">
-  <div class="fsec-head"><h2>Time step</h2><p>IMEX: Adams–Bashforth 2 for advection, horizontal diffusion and the subgrid stress, Crank–Nicolson for diffusion in $z$. The fine wall cells then set no viscous limit on $\Delta t$, which follows a target CFL.</p></div>
-  <div class="eq">$$\mathbf u^{*} = \mathbf u^{n} + \Delta t\left(\tfrac32\,\mathbf N^{n} - \tfrac12\,\mathbf N^{n-1}\right)$$</div>
-  <div class="eq">$$\left(1 - \tfrac{\nu\Delta t}{2}\,\partial_{zz}\right)\mathbf u^{**} = \mathbf u^{*} + \tfrac{\nu\Delta t}{2}\,\partial_{zz}\mathbf u^{n}$$</div>
-  <p class="eq-note">Every line in $z$ is a tridiagonal system. All of them are solved at once on the GPU, with a Triton kernel on CUDA.</p>
+  <div class="fsec-head"><h2>Time step</h2><p>Adams–Bashforth 2 or three-stage Runge–Kutta for advection, horizontal diffusion and the subgrid stress, Crank–Nicolson for diffusion in $z$. The fine wall cells then set no viscous limit on $\Delta t$, which follows a target CFL.</p></div>
+  <div class="eq">$$\mathbf u^{*} = \mathbf u^{k} + \Delta t\left(\gamma_k\,\mathbf N^{k} + \zeta_k\,\mathbf N^{k-1}\right) - \Delta t_k\,\nabla p^{k}, \qquad \Delta t_k = (\gamma_k + \zeta_k)\,\Delta t$$</div>
+  <div class="eq">$$\left(1 - \tfrac{\nu\Delta t_k}{2}\,\partial_{zz}\right)\mathbf u^{**} = \mathbf u^{*} + \tfrac{\nu\Delta t_k}{2}\,\partial_{zz}\mathbf u^{k}$$</div>
+  <div class="eq-grid two">
+    <div><h3>AB2</h3>
+      <div class="eq">$$\gamma = \tfrac32, \qquad \zeta = -\tfrac12$$</div>
+      <p class="eq-note">One pressure solve per step. Works with every model.</p>
+    </div>
+    <div><h3>RK3</h3>
+      <div class="eq">$$\gamma_k = \tfrac{8}{15},\ \tfrac{5}{12},\ \tfrac34, \qquad \zeta_k = 0,\ -\tfrac{17}{60},\ -\tfrac{5}{12}$$</div>
+      <p class="eq-note">Low-storage scheme of Spalart, Moser &amp; Rogers (1991), with a pressure solve in every substep. A step costs about three of AB2 and can be longer: the advective limit is CFL $= \sqrt3$. For the plain channel and LES.</p>
+    </div>
+  </div>
+  <p class="eq-note">Both are second order in time. Every line in $z$ is a tridiagonal system. All of them are solved at once on the GPU, with a Triton kernel on CUDA.</p>
 </section>
 
 <section class="wrap fsec tc-sec" id="pressure">
   <div class="fsec-head"><h2>Pressure</h2><p>A projection makes the velocity divergence-free.</p></div>
-  <div class="eq">$$\nabla^2\varphi = \frac{\nabla\cdot\mathbf u^{**}}{\Delta t}, \qquad \mathbf u^{n+1} = \mathbf u^{**} - \Delta t\,\nabla\varphi, \qquad \partial_z\varphi = 0 \ \text{at the walls}$$</div>
+  <div class="eq">$$\nabla^2\varphi = \frac{\nabla\cdot\mathbf u^{**}}{\Delta t_k}, \qquad \mathbf u^{k+1} = \mathbf u^{**} - \Delta t_k\,\nabla\varphi, \qquad \partial_z\varphi = 0 \ \text{at the walls}$$</div>
   <p class="eq-note">FFTs in $x$ and $y$ turn this into one tridiagonal system in $z$ per wavenumber pair, with the modified wavenumbers of the second-order stencil. The pressure is accumulated from $\varphi$ step by step (incremental projection), and the whole solve can be captured as a CUDA graph.</p>
   <div class="eq">$$\left(\delta_{zz} - \tilde k_x^2 - \tilde k_y^2\right)\hat\varphi = \widehat{\mathrm{rhs}}, \qquad \tilde k_x = \frac{2}{\Delta x}\,\sin\frac{k_x\Delta x}{2}$$</div>
 </section>
@@ -69,6 +79,33 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
   <div class="eq">$$\mathbf U_l = \sum_{\mathbf x}\mathbf u(\mathbf x)\,\phi_l(\mathbf x)\,\Delta V, \qquad \mathbf F_l = -\alpha\,\frac{\mathbf U_l}{\Delta t}, \qquad \mathbf f_{\mathrm{IB}}(\mathbf x) = \sum_l \varepsilon_l\,\mathbf F_l\,\phi_l(\mathbf x)$$</div>
   <div class="eq">$$\sum_{\mathbf x}\phi_l\,\Delta V = 1, \qquad \sum_{\mathbf x}(\mathbf x - \mathbf X_l)\,\phi_l\,\Delta V = \mathbf 0$$</div>
   <p class="eq-note">The kernels $\phi_l$ are Roma windows corrected to reproduce linear fields exactly on the stretched staggered grid, one-sided at the wall. Spreading uses the same kernels, scaled by the self-response normalisation $\varepsilon_l$. The gain $\alpha$ stays 10% below the stability limit, found from the largest eigenvalue of the marker coupling. The force acts after the implicit step and before the projection. Filaments sit at random inside their lattice tiles, because a regular array locks the exchange between the canopy and the flow above.</p>
+</section>
+
+<section class="wrap fsec tc-sec" id="validation">
+  <div class="fsec-head"><h2>Validation</h2><p>Closed channel at $Re_\tau = 177$ with RK3 on 384 × 384 × 256 points, at the bulk Reynolds number of Moser, Kim &amp; Mansour (1999).</p></div>
+  <div class="tc-charts">
+    <img src="{{ base }}charts/re180_mean_velocity_dark.svg" alt="Mean velocity in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+    <img src="{{ base }}charts/re180_rms_dark.svg" alt="Rms of the three velocity fluctuations in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+    <img src="{{ base }}charts/re180_shear_stress_dark.svg" alt="Reynolds shear stress in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+  </div>
+  <div class="tc-table" role="region" aria-label="Validation table" tabindex="0">
+    <table>
+      <thead><tr><td></td><th scope="col">$Re_\tau$</th><th scope="col">$U_c^+$</th><th scope="col">$u'^+$ peak</th><th scope="col">$v'^+$ peak</th><th scope="col">$w'^+$ peak</th><th scope="col">$-\overline{u'w'}^+$ peak</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">torChannel</th><td>177.0</td><td>18.48</td><td>2.64</td><td>1.08</td><td>0.83</td><td>0.72</td></tr>
+        <tr><th scope="row">Moser, Kim &amp; Mansour</th><td>178.1</td><td>18.30</td><td>2.66</td><td>1.09</td><td>0.84</td><td>0.72</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="eq-note">$\Delta x^+ = 5.8$, $\Delta y^+ = 2.9$, $\Delta z^+ = 0.37$ at the wall and 2.4 at the centre, in a $4\pi \times 2\pi \times 2$ box. Statistics over 200 $\delta/U_b$. The total stress is linear to within 0.8% of the wall stress.</p>
+  <div class="tc-files">
+    <h3>Download the statistics</h3>
+    <ul>
+      <li><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> Mean velocity and Reynolds stresses in wall units, 13 kB</li>
+      <li><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> The same over the full height, with 2D spectra at $z^+ = 14$, 44 and 176, 3.4 MB</li>
+    </ul>
+    <p class="eq-note">$z$ is the wall-normal direction and $w$ its velocity. The axes and the normalisation are written in both files.</p>
+  </div>
 </section>
 
 <section class="wrap fsec tc-sec" id="speed">
