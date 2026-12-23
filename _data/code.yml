@@ -9,7 +9,7 @@
       spotlight: true
       page: /torchannel/
       chart: torchannel_bench
-      chart_title: Time per step, 192 × 192 × 256 on one NVIDIA GB10
+      chart_title: Time per RK3 step, 192 × 192 × 256 on one NVIDIA RTX 3080
       hook: DNS and LES of turbulent channel flow, written entirely in PyTorch.
       tags: [DNS, LES with WALE and Vreman, "LES with custom closures, e.g. neural", RKPM immersed boundaries]
       text: DNS and LES of channel flow in PyTorch on one GPU, with WALE, Vreman or custom subgrid models and RKPM immersed boundaries.

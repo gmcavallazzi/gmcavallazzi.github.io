@@ -4,7 +4,7 @@ title: torChannel
 permalink: /torchannel/
 body_class: night
 math: true
-description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one GPU. Equations, numerics and validation.
+description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one GPU. Speed against CaNS, equations, numerics and validation.
 ---
 {% assign tc = site.data.code[0].repos | where: "name", "torChannel" | first %}
 {% assign g = site.data.torchannel_gallery %}
@@ -14,7 +14,118 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
   <p class="lead">DNS and LES of turbulent channel flow in PyTorch, on one GPU.</p>
   <p class="refs"><a href="{{ tc.url }}">GitHub</a><a href="{{ '/gallery/' | relative_url }}">Gallery</a><span>MIT licence</span></p>
   <div class="teaser">{% assign picks = "canopy_few_filaments_vortices_speed,channel_mixed_outer_clear,canopy_mixed_whole_clear" | split: "," %}{% for n in picks %}{% assign s = g | where: "name", n | first %}<a href="{{ '/gallery/' | relative_url }}#{{ s.name }}"><span class="shot-frame" style="aspect-ratio: {{ s.ratio }}"><img class="still" src="{{ base }}stills/{{ s.name }}.webp" alt="{{ s.title }}"></span></a>{% endfor %}</div>
-  <nav class="scroll toc"><a href="#method">Method</a><a href="#validation">Validation</a><a href="#speed">Speed</a><a href="#references">References</a></nav>
+  <dl class="tc-facts">
+    <div><dt>1.5×</dt><dd>faster than CaNS on an RTX 3080, double precision</dd></div>
+    <div><dt>47 ms</dt><dd>per RK3 step, 9.4 million points, double precision</dd></div>
+    <div><dt>67 M</dt><dd>points on a 10 GB gaming card, single precision</dd></div>
+    <div><dt>5</dt><dd>turbulent start fields to download</dd></div>
+  </dl>
+  <nav class="scroll toc"><a href="#speed">Speed</a><a href="#start">Start</a><a href="#validation">Validation</a><a href="#method">Method</a><a href="#references">References</a></nav>
+</section>
+
+<section class="wrap fsec tc" id="speed">
+  <h2>Speed</h2>
+  <p class="sub">One NVIDIA GeForce RTX 3080, against <a href="https://github.com/CaNS-World/CaNS">CaNS</a>, a Fortran and OpenACC solver with the same discretisation</p>
+  <div class="tc-speed">
+    <figure class="tc-bench">
+      {% include chart/torchannel_bench.svg %}
+      <figcaption>Time per RK3 step, 192 × 192 × 256</figcaption>
+    </figure>
+    <div class="tc-table"><table>
+      <thead>
+        <tr><td></td><th scope="colgroup" colspan="2">double</th><th scope="colgroup" colspan="2">single</th></tr>
+        <tr><th scope="col">ms per step</th><th scope="col">torChannel</th><th scope="col">CaNS</th><th scope="col">torChannel</th><th scope="col">CaNS</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">192 × 192 × 256</th><td><b>46.7</b></td><td>70.2</td><td><b>19.5</b></td><td>21.1</td></tr>
+        <tr><th scope="row">384 × 256 × 200</th><td><b>101.5</b></td><td>138.6</td><td><b>44.5</b></td><td>47.6</td></tr>
+        <tr><th scope="row">384 × 384 × 256</th><td><b>192.1</b></td><td>276.3</td><td><b>84.7</b></td><td>92.9</td></tr>
+        <tr><th scope="row">512 × 512 × 256</th><td>–</td><td>–</td><td><b>153.1</b></td><td>170.6</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="row">
+    <h3>Same problem</h3>
+    <p>Same grid, time step and scheme, no output. After 100 steps from one field at $Re_\tau = 180$, the velocities of the two codes differ by less than $7 \times 10^{-6}$ rms.</p>
+  </div>
+  <div class="row">
+    <h3>Reproduce</h3>
+    <p><a href="{{ tc.url }}/tree/main/benchmarks/cans_rtx3080">Conditions, raw data and how to repeat it</a></p>
+  </div>
+</section>
+
+<section class="wrap fsec tc" id="start">
+  <h2>Start</h2>
+  <div class="row">
+    <h3>Install</h3>
+    <div>
+<pre><code>git clone {{ tc.url }}.git
+cd torChannel
+pip install -e ".[plot]"</code></pre>
+    </div>
+  </div>
+  <div class="row">
+    <h3>Run</h3>
+    <div>
+<pre><code>python scripts/fetch_seeds.py re180                  # developed turbulence, from Zenodo
+torchannel-run examples/re180_closed/config.yaml</code></pre>
+    </div>
+  </div>
+  <div class="row">
+    <h3>Time your GPU</h3>
+    <div>
+<pre><code>python scripts/speedtest.py                          # offers the cases that fit in its memory</code></pre>
+    </div>
+  </div>
+  <div class="row">
+    <h3>Start fields</h3>
+    <p>Channels at $Re_\tau = 180$, 395 and 912, a rigid canopy and urban cubes. <a href="https://doi.org/10.5281/zenodo.22099568">doi:10.5281/zenodo.22099568</a></p>
+  </div>
+</section>
+
+<section class="wrap fsec tc" id="validation">
+  <h2>Validation</h2>
+  <p class="sub">$Re_\tau = 177$, RK3, 384 × 384 × 256, against <a href="#ref-mkm">Moser, Kim &amp; Mansour (1999)</a></p>
+  <div class="tc-charts">
+    <img src="{{ base }}charts/re180_mean_velocity_dark.svg" alt="Mean velocity in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+    <img src="{{ base }}charts/re180_rms_dark.svg" alt="Rms of the three velocity fluctuations in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+    <img src="{{ base }}charts/re180_shear_stress_dark.svg" alt="Reynolds shear stress in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+    <img src="{{ base }}charts/re180_production_dark.svg" alt="Production of turbulent kinetic energy in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
+  </div>
+  <div class="tc-val">
+    <div class="tc-table"><table>
+      <thead><tr><td></td><th scope="col">torChannel</th><th scope="col">MKM</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">$Re_\tau$</th><td>177.0</td><td>178.1</td></tr>
+        <tr><th scope="row">$U_c^+$</th><td>18.48</td><td>18.30</td></tr>
+        <tr><th scope="row">$C_f$</th><td>8.03 × 10⁻³</td><td>8.14 × 10⁻³</td></tr>
+        <tr><th scope="row">$U_c/U_b$</th><td>1.171</td><td>1.167</td></tr>
+        <tr><th scope="row">$H$</th><td>1.628</td><td>1.625</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tc-table"><table>
+      <thead><tr><td></td><th scope="col">torChannel</th><th scope="col">MKM</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">$u'^+$ peak</th><td>2.64</td><td>2.66</td></tr>
+        <tr><th scope="row">$v'^+$ peak</th><td>1.08</td><td>1.09</td></tr>
+        <tr><th scope="row">$w'^+$ peak</th><td>0.83</td><td>0.84</td></tr>
+        <tr><th scope="row">$-\overline{u'w'}^+$ peak</th><td>0.72</td><td>0.72</td></tr>
+        <tr><th scope="row">$P^+$ peak</th><td>0.218</td><td>0.218</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="row">
+    <h3>Definitions</h3>
+    <p>$C_f = 2/U_b^{+2}$, &ensp;$H = \delta^*/\theta$, &ensp;$P^+ = -\overline{u'w'}^+\,\mathrm dU^+/\mathrm dz^+$</p>
+  </div>
+  <div class="row">
+    <h3>Run</h3>
+    <p>$4\pi \times 2\pi \times 2$, &ensp;$\Delta x^+ = 5.8$, &ensp;$\Delta y^+ = 2.9$, &ensp;$\Delta z^+ = 0.37\text{–}2.4$, &ensp;$T = 200\,\delta/U_b$, &ensp;$|\tau^+ - (1 - z/\delta)| &lt; 0.002$</p>
+  </div>
+  <div class="row">
+    <h3>Data</h3>
+    <p><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> profiles, 18 kB<br><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> profiles and 2D spectra, 3.4 MB</p>
+  </div>
 </section>
 
 <section class="wrap fsec tc" id="method">
@@ -82,62 +193,6 @@ description: torChannel, DNS and LES of turbulent channel flow in PyTorch on one
 <pre><code>env = ChannelFlowEnv("config.yaml")
 obs = env.reset()                            # wall shear stress
 obs, reward, done, info = env.step(action)   # blowing and suction</code></pre>
-    </div>
-  </div>
-</section>
-
-<section class="wrap fsec tc" id="validation">
-  <h2>Validation</h2>
-  <p class="sub">$Re_\tau = 177$, RK3, 384 × 384 × 256, against <a href="#ref-mkm">Moser, Kim &amp; Mansour (1999)</a></p>
-  <div class="tc-charts">
-    <img src="{{ base }}charts/re180_mean_velocity_dark.svg" alt="Mean velocity in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
-    <img src="{{ base }}charts/re180_rms_dark.svg" alt="Rms of the three velocity fluctuations in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
-    <img src="{{ base }}charts/re180_shear_stress_dark.svg" alt="Reynolds shear stress in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
-    <img src="{{ base }}charts/re180_production_dark.svg" alt="Production of turbulent kinetic energy in wall units, torChannel and Moser, Kim &amp; Mansour" width="1320" height="1050" loading="lazy">
-  </div>
-  <div class="tc-val">
-    <div class="tc-table"><table>
-      <thead><tr><td></td><th scope="col">torChannel</th><th scope="col">MKM</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">$Re_\tau$</th><td>177.0</td><td>178.1</td></tr>
-        <tr><th scope="row">$U_c^+$</th><td>18.48</td><td>18.30</td></tr>
-        <tr><th scope="row">$C_f$</th><td>8.03 × 10⁻³</td><td>8.14 × 10⁻³</td></tr>
-        <tr><th scope="row">$U_c/U_b$</th><td>1.171</td><td>1.167</td></tr>
-        <tr><th scope="row">$H$</th><td>1.628</td><td>1.625</td></tr>
-      </tbody>
-    </table></div>
-    <div class="tc-table"><table>
-      <thead><tr><td></td><th scope="col">torChannel</th><th scope="col">MKM</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">$u'^+$ peak</th><td>2.64</td><td>2.66</td></tr>
-        <tr><th scope="row">$v'^+$ peak</th><td>1.08</td><td>1.09</td></tr>
-        <tr><th scope="row">$w'^+$ peak</th><td>0.83</td><td>0.84</td></tr>
-        <tr><th scope="row">$-\overline{u'w'}^+$ peak</th><td>0.72</td><td>0.72</td></tr>
-        <tr><th scope="row">$P^+$ peak</th><td>0.218</td><td>0.218</td></tr>
-      </tbody>
-    </table></div>
-  </div>
-  <div class="row">
-    <h3>Definitions</h3>
-    <p>$C_f = 2/U_b^{+2}$, &ensp;$H = \delta^*/\theta$, &ensp;$P^+ = -\overline{u'w'}^+\,\mathrm dU^+/\mathrm dz^+$</p>
-  </div>
-  <div class="row">
-    <h3>Run</h3>
-    <p>$4\pi \times 2\pi \times 2$, &ensp;$\Delta x^+ = 5.8$, &ensp;$\Delta y^+ = 2.9$, &ensp;$\Delta z^+ = 0.37\text{–}2.4$, &ensp;$T = 200\,\delta/U_b$, &ensp;$|\tau^+ - (1 - z/\delta)| &lt; 0.002$</p>
-  </div>
-  <div class="row">
-    <h3>Data</h3>
-    <p><a href="{{ base }}data/channel_re180.csv" download>channel_re180.csv</a> profiles, 18 kB<br><a href="{{ base }}data/channel_re180.npz" download>channel_re180.npz</a> profiles and 2D spectra, 3.4 MB</p>
-  </div>
-</section>
-
-<section class="wrap fsec tc" id="speed">
-  <h2>Speed</h2>
-  <div class="row">
-    <h3>Time per step</h3>
-    <div>
-      <figure class="tc-bench">{% include chart/torchannel_bench.svg %}</figure>
-      <p>192 × 192 × 256, one NVIDIA GB10</p>
     </div>
   </div>
 </section>
