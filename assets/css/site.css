@@ -393,11 +393,13 @@ body:not(.home) main { padding-top: 60px; }
 .tc-facts div { border-top: 1px solid var(--rule); padding-top: 14px; }
 .tc-facts dt { font: 400 clamp(34px, 4vw, 52px)/1 var(--serif); color: var(--ink); }
 .tc-facts dd { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--mute); }
+.tc-speed th, .tc-speed td { padding-left: 16px; }
 .tc-speed { display: grid; gap: 32px 56px; align-items: center; margin-bottom: 40px; }
-@media (min-width: 900px) { .tc-speed { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+@media (min-width: 900px) { .tc-speed { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 .tc-speed b { font-weight: 600; color: var(--ink); }
 .tc-speed td { color: var(--mute); }
 .tc-speed thead tr:first-child > * { border-bottom: 0; padding-bottom: 0; color: var(--ink); }
+.tc-schemes { max-width: 480px; margin-bottom: 14px; }
 .tc-bench { margin: 0; max-width: 600px; }
 .tc-bench figcaption { margin-top: 10px; font-size: 13px; color: var(--mute); }
 @media (max-width: 559px) { .tc-speed th, .tc-speed td { padding-left: 8px; font-size: 12px; } }
