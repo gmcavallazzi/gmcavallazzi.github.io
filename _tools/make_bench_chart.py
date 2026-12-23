@@ -24,7 +24,7 @@ lx = l
 for k in range(3):
     out.append(f'<rect class="{cls[k]}" x="{lx}" y="8" width="12" height="12" rx="3"/><text class="leg" x="{lx + 18}" y="18">{names[k]}</text>')
     lx += 18 + len(names[k]) * 7.4 + 22
-svg = (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="Seconds per time step of channel DNS on one NVIDIA GB10. '
+svg = (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="Seconds per time step of channel DNS with AB2 on one NVIDIA GB10. '
        + "; ".join(f"{g}: float64 {a} ms, mixed {m} ms, float32 {f} ms" for g, (a, m, f) in data.items()) + '.">' + "".join(out) + "</svg>\n")
 p = os.path.join(os.path.dirname(__file__), "..", "_includes", "chart", "torchannel_bench.svg")
 open(p, "w").write(svg); print("wrote", os.path.abspath(p))
